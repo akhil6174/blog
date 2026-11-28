@@ -7,7 +7,7 @@ import { track } from '../../lib/usage';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
-  ACCENTS, EMPTY_RESUME, normalizeResume, resumeFileName, SAMPLE_RESUME, TEMPLATES,
+  ACCENTS, EMPTY_RESUME, lines, normalizeResume, resumeFileName, SAMPLE_RESUME, TEMPLATES,
   type Education, type Experience, type Project, type ResumeData, type SkillGroup, type TemplateId,
 } from '../../lib/resume';
 
@@ -114,6 +114,10 @@ export default function ResumeBuilder() {
   const set = <K extends keyof ResumeData>(k: K, v: ResumeData[K]) => setData((d) => ({ ...d, [k]: v }));
   const nonLatin = useMemo(() => NON_LATIN.test(JSON.stringify(data)), [data]);
 
+  // The example resume is filled in on first visit; warn while any of its made-up details are still there.
+  const sampleBits = [SAMPLE_RESUME.email, SAMPLE_RESUME.phone, ...lines(SAMPLE_RESUME.achievements), ...SAMPLE_RESUME.projects.map((p) => p.name), ...SAMPLE_RESUME.experience.map((e) => e.org)].filter((x) => x && x.length > 6);
+  const flat = JSON.stringify(data);
+  const leftovers = sampleBits.filter((b) => flat.includes(JSON.stringify(b).slice(1, -1)));
   const download = () => {
     track('resume-builder', 'download');
     if (!pdf) return;
@@ -261,6 +265,7 @@ export default function ResumeBuilder() {
             </span>
           </div>
           {pdf && pdf.pages > 1 && <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="too-long">Your resume is {pdf.pages} pages. For internships and fresher roles, one page is best: shorten bullet points, or try the Compact template.</p>}
+          {leftovers.length > 0 && <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="sample-left">This still has example details that are not yours, such as “{leftovers[0]}”. Replace them, or press “Start blank”.</p>}
           {nonLatin && <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="non-latin">Some characters (for example Hindi or emoji) cannot be shown in the PDF and will appear as "?". Please write your resume in English letters.</p>}
           {err && <p class="mt-3 text-sm text-red-700">{err}</p>}
           {inline ? (

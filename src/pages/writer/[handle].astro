@@ -22,7 +22,7 @@ const titleOf = new Map(items.map((p) => [p.id, p]));
 const ambassadorOf = await (await import('../../lib/ambassadors')).ambassadorCollege(w.id);
 ---
 
-<BaseLayout title={w.name} description={`${w.name} writes on TrutiAI. ${w.bio ?? ''}`.slice(0, 158)} noindex={items.length === 0} image={w.image ?? '/og-default.png'}>
+<BaseLayout title={w.name} description={`${w.name}${w.college ? `, ${w.college}` : ''}: ${items.length} ${items.length === 1 ? 'article' : 'articles'} on TrutiAI${items[0] ? `, latest “${items[0].title}”` : ''}. ${w.bio ?? ''}`.trim().slice(0, 158)} noindex={items.length === 0} image="/og-default.png">
   <div class="mx-auto flex max-w-measure gap-5 rounded-lg border border-line bg-surface p-6 font-sans">
     {w.image && <img src={w.image} alt="" width="80" height="80" class="h-20 w-20 shrink-0 rounded-full" referrerpolicy="no-referrer" />}
     <div>

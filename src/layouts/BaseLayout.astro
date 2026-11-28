@@ -49,7 +49,8 @@ const {
 const siteUrl = Astro.site ?? new URL('https://trutiai.in/');
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, siteUrl).href;
 const imageUrl = new URL(image, siteUrl).href;
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.tagline}`;
+// Add the brand once: "About TrutiAI" stays as it is instead of becoming "About TrutiAI · TrutiAI".
+const fullTitle = title ? (title.includes(SITE.name) ? title : `${title} · ${SITE.name}`) : `${SITE.name} · ${SITE.tagline}`;
 
 // Public keys from wrangler.jsonc vars (empty until the owner fills them in).
 const analyticsToken = process.env.CF_WEB_ANALYTICS_TOKEN ?? '';

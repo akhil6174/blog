@@ -6,7 +6,7 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import { audit } from '../../../lib/audit';
-import { addColleges, AmbassadorError, assignAmbassador, createCode, deleteCollege, removeAmbassador, setCertificate } from '../../../lib/ambassadors';
+import { addColleges, AmbassadorError, assignAmbassador, createCode, deleteCollege, editCollege, removeAmbassador, setCertificate } from '../../../lib/ambassadors';
 
 export const prerender = false;
 const json = (b: unknown, status = 200) => Response.json(b, { status, headers: { 'cache-control': 'no-store' } });
@@ -18,6 +18,7 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('certificate'), id: z.number().int(), sent: z.boolean() }),
   z.object({ action: z.literal('delete'), id: z.number().int() }),
   z.object({ action: z.literal('create_code'), id: z.number().int() }),
+  z.object({ action: z.literal('edit'), id: z.number().int(), name: z.string().trim().min(3, 'College name is too short.').max(150), city: z.string().trim().max(80).optional().transform((v) => v || null), state: z.string().trim().max(60).optional().transform((v) => v || null) }),
 ]);
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -42,6 +43,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     } else if (b.action === 'certificate') {
       await setCertificate(b.id, b.sent);
       message = b.sent ? 'Marked: certificate sent.' : 'Certificate mark removed.';
+    } else if (b.action === 'edit') {
+      await editCollege(b.id, b.name, b.city, b.state);
+      message = `Saved: ${b.name}.`;
     } else if (b.action === 'create_code') {
       code = await createCode(b.id);
       message = `Code created: ${code}. Send it to the student; they enter it on their dashboard (trutiai.in/me/).`;

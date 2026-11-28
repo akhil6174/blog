@@ -9,6 +9,7 @@ import PostCard from '../components/PostCard.astro';
 import Pagination from '../components/Pagination.astro';
 import LatestCommunity from '../components/LatestCommunity.astro';
 import { MAIN_CATEGORIES, SITE } from '../lib/site';
+import { STUDENT_TOOLS } from '../lib/students';
 import { getPublishedPosts, POSTS_PER_PAGE } from '../lib/posts';
 import { websiteJsonLd } from '../lib/seo';
 
@@ -75,7 +76,27 @@ for (const p of posts) if (p.data.category) counts.set(p.data.category, (counts.
     </div>
   </section>
 
-  <div class="mx-auto max-w-6xl px-4 pb-16">
+  <section class="border-y border-line bg-tint" aria-labelledby="tools-title">
+    <div class="mx-auto max-w-6xl px-4 py-12 font-sans">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="tools-title" class="text-2xl font-bold tracking-tight md:text-3xl">Free tools for students</h2>
+          <p class="mt-1 text-muted">No sign-up needed. Your data stays in your browser.</p>
+        </div>
+        <a href="/students/" class="text-sm font-semibold text-accent hover:underline">All student tools →</a>
+      </div>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="home-tools">
+        {STUDENT_TOOLS.map((t) => (
+          <a href={t.href} class="group flex gap-4 rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
+            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tint text-accent group-hover:bg-accent group-hover:text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg></span>
+            <span><span class="block font-semibold text-ink">{t.name}</span><span class="mt-1 block text-sm text-muted">{t.short}</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 pb-16 pt-14">
     {featured ? (
       <>
         <section aria-labelledby="featured-title" class="rounded-3xl border border-line bg-surface p-6 md:p-10">
@@ -100,7 +121,7 @@ for (const p of posts) if (p.data.category) counts.set(p.data.category, (counts.
     <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 font-sans text-white md:flex-row md:items-center md:justify-between">
       <div class="max-w-2xl">
         <h2 class="text-2xl font-bold tracking-tight md:text-3xl">Have something you built and want to explain?</h2>
-        <p class="mt-2 text-white/85">Sign in with Google, write in a clean editor, and every article is reviewed by an editor before it goes live.</p>
+        <p class="mt-2 text-white/85">Sign in with Google, write in a clean editor, and every article is checked before it goes live: automatic checks first, and an editor reviews anything that needs a closer look.</p>
       </div>
       <a href="/signin/?next=/write/" class="shrink-0 rounded-full bg-white px-6 py-3 font-semibold text-accent-strong transition hover:bg-tint">Start writing</a>
     </div>

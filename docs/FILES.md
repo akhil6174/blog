@@ -261,6 +261,7 @@ Every file in the repository (generated folders excluded) with what it does. Upd
 | `src/pages/api/admin/message-reply.ts` | Admin answers a recipient |
 | `src/pages/api/me/notices.ts` | A recipient replies to a message |
 | `drizzle/0014_notice_replies.sql` | Migration: `notice_replies` |
+| `tests/e2e/audit-fixes.e2e.mjs` | Checks for the site diagnosis fixes |
 | `tests/e2e/replies.e2e.mjs` | Replies and 30-day deletion test |
 | `src/pages/api/admin/messages.ts` | Admin action: send a notice |
 | `src/pages/me/notices/[id].astro` | The full notice for a recipient |

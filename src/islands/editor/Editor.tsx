@@ -615,6 +615,14 @@ export default function Editor({ initial = {}, authorName, minWords, maxTags, tu
     if (words < minWords) p.push(`Write at least ${minWords} words (now ${words}).`);
     if (settings.coverImage && !isImageSrc(settings.coverImage)) p.push('The cover image address is not valid. Upload the image or use a full https:// address.');
     if (settings.coverImage && !settings.coverAlt.trim()) p.push('Describe the cover image (alt text).');
+    // Images pasted from other pages often bring placeholder descriptions such as "image 1794839540873".
+    const weakAlt: string[] = [];
+    const walk = (n: { type?: string; attrs?: { alt?: string }; content?: unknown[] }) => {
+      if (n.type === 'image') { const a = (n.attrs?.alt ?? '').trim(); if (!a || /^(image|img|photo|picture|screenshot)?[\s_-]*\d*(\.(png|jpe?g|webp|gif))?$/i.test(a)) weakAlt.push(a || '(empty)'); }
+      (n.content as typeof n[] | undefined)?.forEach(walk);
+    };
+    try { walk(editorRef.current?.getJSON() ?? {}); } catch { /* ignore */ }
+    if (weakAlt.length) p.push(`Describe ${weakAlt.length === 1 ? 'one image' : `${weakAlt.length} images`} properly: “${weakAlt.slice(0, 2).join('”, “')}” does not tell readers what is shown. Click each image and use “Edit description”.`);
     if (p.length) {
       setModal({ kind: 'notice', title: editorial ? 'Before you publish' : 'Before you submit', items: p });
       return;
@@ -806,6 +814,16 @@ export default function Editor({ initial = {}, authorName, minWords, maxTags, tu
         </div>
       )}
 
+      {editor.isActive('image') && (
+        <div class="context-bar" role="toolbar" aria-label="Image">
+          <span class="max-w-[16rem] truncate text-muted" title={(editor.getAttributes('image').alt as string) ?? ''}>Description: {(editor.getAttributes('image').alt as string) || '(none)'}</span>
+          <button type="button" data-testid="edit-alt" onClick={() => {
+            const cur = (editor.getAttributes('image').alt as string) ?? '';
+            const next = window.prompt('Describe what the image shows (for readers who cannot see it):', cur);
+            if (next !== null && next.trim()) editor.chain().focus().updateAttributes('image', { alt: next.trim().slice(0, 200) }).run();
+          }}>Edit description</button>
+        </div>
+      )}
       <EditorContent editor={editor} class="mt-6" />
       <BlockHandle editor={editor} container={canvas} onConfirmDelete={(run) => setModal({ kind: 'confirm', title: 'Delete this block?', body: 'You can undo with Ctrl Z.', confirmLabel: 'Delete', danger: true, run })} />
 

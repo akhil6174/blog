@@ -22,6 +22,11 @@ const sort = ['new', 'upvoted', 'viewed'].includes(sp.get('sort') ?? '') ? (sp.g
 const page = Math.max(1, Math.min(200, Number(sp.get('page')) || 1));
 
 const all = await findArticles({ q, category, tags: wantTags, author, sort });
+// Only offer topics that have articles (plus the one chosen), so filters never lead to an empty page.
+const everything = q || category || wantTags.length || author ? await findArticles({}) : all;
+const catCount = new Map<string, number>();
+for (const c of everything) if (c.category) catCount.set(c.category, (catCount.get(c.category) ?? 0) + 1);
+const topicOptions = [...CATEGORIES.filter((c) => catCount.has(c.slug) || c.slug === category), ...[...catCount.keys()].filter((k) => k.startsWith('c:') && !CATEGORIES.some((c) => c.slug === k)).map((k) => ({ slug: k, name: categoryName(k) ?? k }))];
 const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
 const items = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
@@ -52,7 +57,7 @@ const filtered = !!(q || category || wantTags.length || author || sort !== 'new'
     <label class="sr-only" for="category">Topic</label>
     <select id="category" name="category" class="rounded border border-line bg-surface px-3 py-2">
       <option value="">All topics</option>
-      {CATEGORIES.map((c) => <option value={c.slug} selected={c.slug === category}>{c.name}</option>)}
+      {topicOptions.map((c) => <option value={c.slug} selected={c.slug === category}>{c.name}{catCount.get(c.slug) ? ` (${catCount.get(c.slug)})` : ''}</option>)}
     </select>
     <label class="sr-only" for="sort">Sort</label>
     <select id="sort" name="sort" class="rounded border border-line bg-surface px-3 py-2">

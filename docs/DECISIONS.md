@@ -315,6 +315,12 @@ Format: context (the situation), decision (what we do), consequences (what it co
 - **Why not print-to-PDF or an image export:** the browser print dialog differs on every phone and adds page headers; HTML-to-image libraries produce a picture of the resume, which applicant tracking systems cannot read. pdf-lib gives the same file everywhere with selectable text, at no server cost.
 - **Trade-offs:** standard fonts cover Latin characters only, so Hindi or emoji show as "?" (the page warns). Typography is limited to Times and Helvetica; embedding other fonts would add 100–300 KB per font.
 
+## D-051 · Site diagnosis follow-up: Explore is the one listing; claims describe the real process
+
+- **Date:** 2026-11-28 · **Status:** accepted
+- **Decision:** `/articles/` (Explore) is the indexable list of all articles; `/community/` stays as a page but is `noindex` and not in the sitemap, and internal links point to Explore. Public wording now describes the actual moderation (automatic checks, editor for borderline) instead of promising an editor reads every article. Article content issues (sources, typos, stray code-block labels, image descriptions in published articles) are the writer's to fix in the editor; AI does not rewrite article bodies (D-028).
+- **Not done here:** per-university CGPA formulas (need checking against each university's official regulation), share images per tool, newsletter signup (no email service), Search Console/Bing setup (owner accounts).
+
 ## D-050 · Private reply threads per recipient; 30-day retention for messages
 
 - **Date:** 2026-11-28 · **Status:** accepted

@@ -40,7 +40,7 @@ export async function purgePaths(paths: string[]): Promise<void> {
 }
 
 export async function purgePostCaches(slug: string, authorHandle?: string | null): Promise<void> {
-  const paths = [`/p/${slug}/`, '/community/', '/community/page/2/', '/sitemap-community.xml'];
+  const paths = [`/p/${slug}/`, '/community/', '/community/page/2/', '/sitemap-community.xml', '/topics/'];
   if (authorHandle) paths.push(`/writer/${authorHandle}/`);
   await purgePaths(paths);
 }

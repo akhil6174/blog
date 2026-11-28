@@ -60,7 +60,15 @@ const tab = (id: string, label: string) => `?status=${id}${q ? `&q=${encodeURICo
           <tbody class="divide-y divide-line">
             {rows.map((c) => (
               <tr data-id={c.id} class="align-top">
-                <td class="p-3"><strong>{c.name}</strong>{(c.city || c.state) && <span class="block text-xs text-muted">{[c.city, c.state].filter(Boolean).join(', ')}</span>}</td>
+                <td class="p-3"><strong>{c.name}</strong>{(c.city || c.state) && <span class="block text-xs text-muted">{[c.city, c.state].filter(Boolean).join(', ')}</span>}
+                  <details class="mt-1 text-xs"><summary class="cursor-pointer text-accent">Edit</summary>
+                    <form class="edit-college mt-2 grid gap-1.5" data-id={c.id}>
+                      <input name="name" required value={c.name} maxlength="150" class="rounded border border-line px-2 py-1" aria-label="College name" />
+                      <div class="flex gap-1.5"><input name="city" value={c.city ?? ''} placeholder="City" maxlength="80" class="w-1/2 rounded border border-line px-2 py-1" aria-label="City" /><input name="state" value={c.state ?? ''} placeholder="State (full name)" maxlength="60" class="w-1/2 rounded border border-line px-2 py-1" aria-label="State" /></div>
+                      <button class="justify-self-start rounded bg-accent px-3 py-1 font-semibold text-white">Save</button>
+                    </form>
+                  </details>
+                </td>
                 <td class="p-3">
                   {c.ambassador ? (
                     <>
@@ -139,6 +147,7 @@ const tab = (id: string, label: string) => `?status=${id}${q ? `&q=${encodeURICo
       reloadHere(d.message || 'Done.');
     }
     document.getElementById('add')?.addEventListener('submit', (e) => { e.preventDefault(); post({ action: 'add_colleges', text: new FormData(e.target).get('text') }); });
+    document.querySelectorAll('form.edit-college').forEach((f) => f.addEventListener('submit', (e) => { e.preventDefault(); const fd = new FormData(f); post({ action: 'edit', id: Number(f.dataset.id), name: fd.get('name'), city: fd.get('city'), state: fd.get('state') }); }));
     document.querySelectorAll('form.assign').forEach((f) => f.addEventListener('submit', (e) => { e.preventDefault(); post({ action: 'assign', id: Number(f.dataset.id), email: new FormData(f).get('email') }); }));
     // One listener for copy and action buttons, so buttons added after a new code also work.
     document.addEventListener('click', async (e) => {

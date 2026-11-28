@@ -5,6 +5,22 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-11-28 · Fixes from the full site diagnosis (D-051)
+
+- **One listing for Google:** `/community/` is now `noindex` and out of the sitemap; article breadcrumbs, category and tag links point to `/articles/` (Explore). Breadcrumb structured data follows.
+- **Titles:** the brand is added once ("About TrutiAI", not "About TrutiAI · TrutiAI").
+- **Topics page** now lists every topic and tag that has articles, community articles included, with counts (it was empty because it read only editorial articles). On-demand, edge-cached, refreshed on publish.
+- **Explore** offers only topics that have articles, with counts.
+- **Claims match how publishing works:** homepage, Students and Campus Writers say every article is checked (automatic checks first, an editor for anything that needs a closer look); About says articles state what was run or measured and link sources for the rest.
+- **Articles** show an "Updated" date when changed more than a day after publishing.
+- **Homepage** has a "Free tools for students" strip in the page itself (visible to search engines without scripts).
+- **Editor:** before submitting, images with placeholder descriptions (e.g. "image 1794839540873") are flagged; selecting an image shows "Edit description". Heading anchors are longer (80 characters, cut at a word).
+- **Resume builder:** FAQ says ten templates; a warning shows while example details (not the student's) are still in the resume.
+- **Writer pages:** full-size share image instead of a stretched 96-pixel avatar; descriptions say how many articles and the latest title.
+- **Campus Ambassadors:** "sign in with Google first" is step 1. `/admin/ambassadors` can edit a college's name, city and state to clean up the list (the ambassador's profile college follows).
+- **Privacy policy:** explains browser storage used by the tools and the anonymous tool usage counts.
+- Test: `tests/e2e/audit-fixes.e2e.mjs` (21 checks).
+
 ### 2026-11-28 · People page admin: fill a profile from an email
 
 - `/admin/people` add/edit form has an email box with "Fill from account": it fills name, photo, college, GitHub, LinkedIn, website and bio from that person's TrutiAI account (whatever they have set), picks intern or ambassador (an ambassador's college comes from their assignment), and suggests a role. An optional role box next to the email sets your own role (used instead of the suggestion, e.g. for someone who is neither). Everything stays editable before saving. `GET /api/admin/people?email=`.

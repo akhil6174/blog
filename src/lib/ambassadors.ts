@@ -83,6 +83,18 @@ export async function setCertificate(collegeId: number, sent: boolean): Promise<
   await db().update(colleges).set({ certificateSentAt: sent ? new Date() : null }).where(eq(colleges.id, collegeId));
 }
 
+/** Fix a college's name, city or state (data cleanup). Names stay unique, ignoring letter case. */
+export async function editCollege(collegeId: number, name: string, city: string | null, state: string | null): Promise<void> {
+  const d = db();
+  const c = await d.query.colleges.findFirst({ where: eq(colleges.id, collegeId) });
+  if (!c) fail('College not found.');
+  const clash = await d.query.colleges.findFirst({ where: and(sql`lower(${colleges.name}) = ${name.toLowerCase()}`, sql`${colleges.id} != ${collegeId}`), columns: { id: true } });
+  if (clash) fail(`“${name}” is already in the list. Delete one of the two instead.`);
+  await d.update(colleges).set({ name, city, state }).where(eq(colleges.id, collegeId));
+  // The ambassador's profile college follows the corrected name.
+  if (c!.ambassadorId) { await d.update(user).set({ college: name, updatedAt: new Date() }).where(eq(user.id, c!.ambassadorId)); await refreshWriterPage(c!.ambassadorId); }
+}
+
 export async function deleteCollege(collegeId: number): Promise<void> {
   const c = await db().query.colleges.findFirst({ where: eq(colleges.id, collegeId), columns: { ambassadorId: true } });
   if (c?.ambassadorId) fail('Remove the ambassador before deleting the college.');

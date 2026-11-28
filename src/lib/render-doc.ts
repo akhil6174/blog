@@ -153,7 +153,7 @@ export function slugId(text: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
-    .slice(0, 60);
+    .replace(/^(.{80}).*$/, (_m, head: string) => head.slice(0, head.lastIndexOf('-') > 40 ? head.lastIndexOf('-') : 80));
 }
 
 export function headings(n: Node): { depth: number; text: string; slug: string }[] {
