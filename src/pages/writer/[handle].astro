@@ -32,10 +32,10 @@ const ambassadorOf = await (await import('../../lib/ambassadors')).ambassadorCol
       {w.bio && <p class="mt-2 font-serif text-base leading-relaxed">{w.bio}</p>}
       {(w.college || w.interests) && <p class="mt-2 text-sm text-muted">{[w.college, w.interests].filter(Boolean).join(' · ')}</p>}
       <p class="mt-2 text-sm text-muted">{items.length} {items.length === 1 ? 'article' : 'articles'} · {items.reduce((n, p) => n + p.raisesCount, 0)} raises</p>
-      {(w.website || w.github || w.linkedin) && (
+      {(w.website || (w.role !== 'admin' && (w.github || w.linkedin))) && (
         <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="links">
-          {w.github && <a href={w.github} rel="noopener nofollow ugc me" target="_blank" class="text-accent underline">GitHub</a>}
-          {w.linkedin && <a href={w.linkedin} rel="noopener nofollow ugc me" target="_blank" class="text-accent underline">LinkedIn</a>}
+          {w.github && w.role !== 'admin' && <a href={w.github} rel="noopener nofollow ugc me" target="_blank" class="text-accent underline">GitHub</a>}
+          {w.linkedin && w.role !== 'admin' && <a href={w.linkedin} rel="noopener nofollow ugc me" target="_blank" class="text-accent underline">LinkedIn</a>}
           {w.website && <a href={w.website} rel="noopener nofollow ugc" target="_blank" class="break-all text-accent underline">{w.website.replace(/^https:\/\//, '').replace(/\/$/, '')}</a>}
         </p>
       )}

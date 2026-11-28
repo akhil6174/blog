@@ -17,12 +17,12 @@ export const SITE = {
   /** Topics the blog focuses on. Shown on the About page; keep to 3 to 5 for AdSense clarity. */
   topics: ['Web development', 'Developer tools', 'Cloud and hosting', 'AI for developers', 'Careers in tech'],
   author: {
-    name: 'Akhil D',
+    name: 'Akhilendra Dwivedi',
     handle: 'akhil',
   },
   locale: 'en',
   /** Legal pages carry this "last updated" date; bump it when the text changes. */
-  legalUpdated: '12 November 2026',
+  legalUpdated: '28 November 2026',
 } as const;
 
 const toCat = (name: string) => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') });

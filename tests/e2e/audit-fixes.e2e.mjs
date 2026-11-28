@@ -28,7 +28,7 @@ check('other titles keep the brand once', /<title>Topics · TrutiAI<\/title>/.te
 // Honest claims
 const home = await html('/');
 check('homepage no longer promises an editor reviews every article', !home.includes('every article is reviewed by an editor') && home.includes('automatic checks first'));
-check('About no longer says all code has been run', !about.includes('the code has been run') && about.includes('Clear about evidence'));
+check('About no longer says all code has been run', !about.includes('the code has been run') && about.includes('How articles are checked'));
 check('homepage lists the student tools', home.includes('data-testid="home-tools"') && home.includes('/students/dsa-sheet/') && home.includes('/students/portfolio-builder/'));
 check('privacy policy explains browser storage', (await html('/privacy/')).includes('Storage in your browser'));
 check('campus page puts "sign in first" as step 1', /<li><strong>1\.<\/strong> <a href="\/signin\/"/.test(await html('/students/campus-ambassadors/')));

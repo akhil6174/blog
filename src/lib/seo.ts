@@ -29,7 +29,7 @@ export function personJsonLd(siteUrl: string, a: { name: string; handle: string;
     url: `${siteUrl}author/${a.handle}/`,
     image: a.avatarUrl,
     description: a.bio,
-    sameAs: Object.values(a.links).filter(Boolean),
+    ...(Object.values(a.links).some(Boolean) ? { sameAs: Object.values(a.links).filter(Boolean) } : {}),
   };
 }
 

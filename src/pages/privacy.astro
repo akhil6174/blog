@@ -41,6 +41,23 @@ import { SITE } from '../lib/site';
     your account at any time from your profile page; published articles can be deleted with it or kept under an
     anonymised byline, at your choice.
   </p>
+  <h3>Profile details you choose to add</h3>
+  <p>
+    You can add a bio, college, interests, website, GitHub and LinkedIn links and a profile photo. These are shown on
+    your public writer page. You can change or remove them at any time on your account page.
+  </p>
+  <h3>Student tools and progress</h3>
+  <p>
+    The tools work in your browser. If you sign in and use the DSA sheet, the problems you mark as solved or starred
+    and when you did so are saved to your account to show your progress, streaks and badges.
+  </p>
+  <h3>Campus Ambassadors, internships and events</h3>
+  <p>
+    If you join a programme we keep your name, email, college and programme details (for example your ambassador
+    college or internship code) to run it, issue certificates and, with your agreement, show your profile on our
+    people page. Messages between you and the editor are kept for 30 days after they were sent and then deleted
+    automatically.
+  </p>
   <h3>Content moderation</h3>
   <p>
     Community submissions are checked automatically for spam and harmful content before publication. The text and
@@ -97,8 +114,16 @@ import { SITE } from '../lib/site';
   <h2>Legal basis and retention</h2>
   <p>
     We process data to provide the site (contract and legitimate interest), to keep it secure (legitimate interest), and
-    for advertising with your consent where required. Server and moderation logs are kept for up to 90 days, contact
-    messages for up to 2 years, and account data until you delete your account.
+    for advertising with your consent where required. We keep data only as long as needed:</p>
+  <ul>
+    <li>Server and moderation logs: up to 90 days.</li>
+    <li>Messages and replies between you and the editor: 30 days after the message was sent.</li>
+    <li>Deleted articles: 30 days in the trash, then erased.</li>
+    <li>Contact form messages: up to 2 years.</li>
+    <li>Account, profile, articles and progress: until you delete them or your account.</li>
+    <li>Anonymous tool usage counts: kept, as they contain no personal data.</li>
+  </ul>
+  <p>
   </p>
 
   <h2>Sharing</h2>
@@ -113,6 +138,20 @@ import { SITE } from '../lib/site';
     Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> or <a href={`mailto:${SITE.altEmail}`}>{SITE.altEmail}</a>. We answer within 30 days. Residents of
     India have rights under the Digital Personal Data Protection Act, 2023; residents of the EEA and UK under the GDPR;
     residents of California under the CCPA.
+  </p>
+
+  <h2>Security</h2>
+  <p>
+    The site is served only over HTTPS. Sign-in is handled by Google, so we never see or store your password. Access to
+    personal data is limited to the site owner, and our providers protect it under their own security programmes. No
+    system is perfectly secure; if a breach affects you, we will tell you and the authorities as the law requires.
+  </p>
+
+  <h2>Complaints</h2>
+  <p>
+    Questions or complaints about your personal data or content on the site can be sent to {SITE.author.name}, who
+    owns and operates {SITE.name}, at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>. We acknowledge
+    complaints within two working days and aim to resolve them within 30 days.
   </p>
 
   <h2>Children</h2>

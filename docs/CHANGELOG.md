@@ -5,6 +5,16 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-11-28 · About, Terms, Privacy and Community guidelines strengthened; founder name
+
+- Founder shown as **Akhilendra Dwivedi** everywhere (site settings, author profile, About, footer "Owned and operated by"). The founder's GitHub link was removed from the author profile and its structured data; writer pages of admins no longer show GitHub or LinkedIn.
+- **About** rewritten: who owns and runs the site, what it publishes (any area of technology, no fixed category list), how articles are checked before and after publishing, student tools, students and writers, how the site is funded, contact.
+- **Footer:** the Topics column is replaced by a Students column (tools, Campus Ambassadors, Events).
+- **Terms of use** expanded: eligibility and minors, prohibited uses, AI-help disclosure, student tools disclaimer, Campus Ambassador/internship/event terms (voluntary, not employment), 30-day message retention, copyright notices, liability, account ending, complaints contact.
+- **Privacy policy:** profile details, DSA progress, programme data, retention table (messages 30 days, trash 30 days, logs 90 days, contact messages 2 years), security, complaints contact.
+- **Community guidelines:** any area of technology; what a good article includes (own work, sources, versions, image descriptions, honest titles); AI use; personal data; corrections; search-engine indexing after review.
+- Legal pages dated 28 November 2026.
+
 ### 2026-11-28 · Fixes from the full site diagnosis (D-051)
 
 - **One listing for Google:** `/community/` is now `noindex` and out of the sitemap; article breadcrumbs, category and tag links point to `/articles/` (Explore). Breadcrumb structured data follows.

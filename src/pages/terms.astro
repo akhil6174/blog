@@ -1,66 +1,116 @@
 ---
+/** /terms/ : terms of use for readers, writers, commenters, tool users and programme members. */
 import PageLayout from '../layouts/PageLayout.astro';
 import { SITE } from '../lib/site';
 ---
 
 <PageLayout
   title="Terms of use"
-  description={`The rules for reading, commenting on and writing for ${SITE.name}, including the licence writers grant us and how content can be removed.`}
+  description={`The rules for using ${SITE.name}: reading, writing and commenting, the free student tools, Campus Ambassador and internship programmes, content licences, removal and complaints.`}
   updated={SITE.legalUpdated}
 >
-  <p>By using <strong>{SITE.domain}</strong> you agree to these terms. If you do not agree, please do not use the site.</p>
-
-  <h2>1. Using the site</h2>
   <p>
-    You may read, link to and share our articles. You may quote short excerpts with attribution and a link. You may
-    not copy whole articles, scrape the site, or use its content to train commercial models without written permission.
+    These terms apply to <strong>{SITE.domain}</strong> ("{SITE.name}", "we", "us"), owned and operated by
+    {SITE.author.name}, India. By using the site you agree to them. If you do not agree, please do not use the site.
   </p>
 
-  <h2>2. Accounts</h2>
+  <h2>1. Who can use the site</h2>
   <p>
-    Writing and commenting require signing in with Google. You must be at least 13 years old (16 in the EEA) and
-    provide accurate information. You are responsible for activity under your account. We may suspend accounts that
-    break these terms or the <a href="/community-guidelines/">community guidelines</a>.
+    Anyone may read the site. To write, comment, save progress or join a programme you need an account, created by
+    signing in with Google. You must be at least 13 years old (16 in the European Economic Area), and if you are under
+    18 you should use the site with your parent's or guardian's permission. You must give accurate information and
+    keep your account secure; you are responsible for what happens under it.
   </p>
 
-  <h2>3. Your content</h2>
+  <h2>2. Reading and sharing</h2>
   <p>
-    You keep ownership of articles and comments you publish. By publishing on {SITE.name} you grant us a worldwide,
-    non-exclusive, royalty-free licence to host, display, format, excerpt and promote that content on the site, in our
-    feeds and on our social channels, for as long as it remains published. You can unpublish your content at any time
-    from your profile; cached copies and quotations may persist.
-  </p>
-  <p>You confirm that your content is your own original work (or that you have the rights to it), is accurate to the best of your knowledge, and does not infringe anyone's rights.</p>
-
-  <h2>4. Moderation and removal</h2>
-  <p>
-    All community submissions are checked before publication, automatically and, where needed, by a person. We may
-    decline, edit for formatting, unpublish or remove any content at our discretion, and we will tell you why where we
-    can. Reports from readers are reviewed within a few days.
+    You may read, link to and share our pages. You may quote short excerpts with attribution and a link. You may not
+    copy whole articles, republish them, scrape the site in bulk, or use its content to train commercial AI models
+    without written permission.
   </p>
 
-  <h2>5. Copyright complaints</h2>
+  <h2>3. Your articles and comments</h2>
+  <ul>
+    <li><strong>Ownership:</strong> you keep ownership of what you write.</li>
+    <li><strong>Licence to us:</strong> by publishing on {SITE.name} you grant us a worldwide, non-exclusive, royalty-free licence to host, display, format, excerpt and promote your content on the site, in feeds and on our social channels, for as long as it stays published. You can unpublish it at any time; cached copies and quotations elsewhere may persist.</li>
+    <li><strong>Your promises:</strong> your content is your own work or you have the right to publish it, it is accurate to the best of your knowledge, it discloses any sponsorship or conflict of interest, and it does not infringe anyone's rights or break the law.</li>
+    <li><strong>AI help:</strong> if AI tools helped substantially, say so in the article, as the <a href="/editorial-policy/">editorial policy</a> requires.</li>
+  </ul>
+
+  <h2>4. What is not allowed</h2>
+  <ul>
+    <li>Spam, advertising disguised as articles, link schemes and keyword stuffing.</li>
+    <li>Copied or lightly rewritten content, and machine-generated text published without real work by the author.</li>
+    <li>Hate, harassment, threats, sexual content, graphic violence, content that harms children, or content that promotes self-harm.</li>
+    <li>Malware, phishing, instructions for illegal activity, and attempts to break into accounts or systems.</li>
+    <li>Impersonating a person or organisation, fake reviews or fabricated results.</li>
+    <li>Misusing the site: automated mass sign-ups or posting, interfering with its security, or getting around limits.</li>
+  </ul>
+  <p>The <a href="/community-guidelines/">community guidelines</a> explain these rules in detail.</p>
+
+  <h2>5. Moderation and removal</h2>
+  <p>
+    Every article is checked before it goes live: automatically, and by an editor where needed. We may decline, edit
+    for formatting, unpublish or remove any content, and suspend accounts that break these terms. We tell you why where
+    we can, and you can appeal through the <a href="/contact/">contact form</a>. Readers can report content; reports
+    are reviewed within a few days.
+  </p>
+
+  <h2>6. Student tools</h2>
+  <p>
+    The resume builder, portfolio builder, DSA sheet and calculators are free and provided for guidance. Calculator
+    results follow common formulas; your university's own rules and official documents always take precedence, so check
+    important results with your college. Resumes and portfolios you create are yours. Data you enter stays in your
+    browser unless you sign in and save it.
+  </p>
+
+  <h2>7. Campus Ambassadors, internships and events</h2>
+  <p>
+    These programmes are voluntary and are not employment. Certificates, mentions on the site, internship priority and
+    any rewards are given at our discretion when the published conditions are met, and may be withdrawn if a
+    participant breaks these terms. Event details, dates and prizes are as stated on each event page and may change;
+    we will announce changes on that page.
+  </p>
+
+  <h2>8. Messages from us</h2>
+  <p>
+    We may send notices to your account about your articles, programmes and events. Messages and replies between you
+    and the editor are deleted automatically 30 days after the message was sent.
+  </p>
+
+  <h2>9. Copyright complaints</h2>
   <p>
     If you believe content on this site infringes your copyright, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
-    with the URL, a description of the work, your contact details and a statement that you own the rights. We act on
-    valid notices promptly.
+    with the page address, a description of your work, your contact details and a statement that you own the rights or
+    act for the owner. We act on valid notices promptly and tell the writer.
   </p>
 
-  <h2>6. Advertising and links</h2>
+  <h2>10. Advertising and outside links</h2>
   <p>
-    The site shows advertising and may contain affiliate links; see the <a href="/disclaimer/">disclaimer</a>. Links to
-    other sites are provided for convenience; we are not responsible for their content.
+    The site may show advertising (Google AdSense) and may contain affiliate links; see the <a href="/disclaimer/">disclaimer</a>.
+    Links to other websites are provided for convenience; we do not control and are not responsible for their content.
   </p>
 
-  <h2>7. No warranty</h2>
+  <h2>11. No warranty and limits of liability</h2>
   <p>
-    Articles are provided "as is" for general information. Software changes quickly; test anything before using it in
-    production. To the extent permitted by law, we are not liable for loss or damage arising from use of the site.
+    The site, its articles and its tools are provided "as is" for general information. Technology changes quickly: test
+    code and instructions before relying on them. To the extent the law allows, we are not liable for any loss or
+    damage arising from using the site or relying on its content.
   </p>
 
-  <h2>8. Changes and governing law</h2>
-  <p>We may update these terms; the date above shows the latest version. These terms are governed by the laws of India, and disputes are subject to the courts of India.</p>
+  <h2>12. Ending your use</h2>
+  <p>You can delete your account at any time from your account page. We may suspend or close accounts that break these terms.</p>
 
-  <h2>Contact</h2>
-  <p><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+  <h2>13. Changes and governing law</h2>
+  <p>
+    We may update these terms; the date at the top shows the current version, and significant changes are announced on
+    the site. These terms are governed by the laws of India, and disputes are subject to the courts of India.
+  </p>
+
+  <h2>14. Complaints and contact</h2>
+  <p>
+    For any complaint about content or these terms, contact {SITE.author.name} at
+    <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> or <a href={`mailto:${SITE.altEmail}`}>{SITE.altEmail}</a>,
+    or use the <a href="/contact/">contact form</a>. We acknowledge complaints within two working days.
+  </p>
 </PageLayout>

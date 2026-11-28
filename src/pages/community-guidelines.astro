@@ -1,52 +1,77 @@
 ---
+/** /community-guidelines/ : what writers and commenters may publish, how articles are checked, sources, AI use, appeals. */
 import PageLayout from '../layouts/PageLayout.astro';
 import { SITE } from '../lib/site';
 ---
 
 <PageLayout
   title="Community guidelines"
-  description={`What community writers and commenters can publish on ${SITE.name}, how submissions are checked, and how to appeal a decision.`}
+  description={`What writers and commenters can publish on ${SITE.name}: original technology articles with sources, honest AI use, how submissions are checked and how to appeal.`}
   updated={SITE.legalUpdated}
 >
   <p>
-    {SITE.name} welcomes articles and comments from anyone who builds software. These guidelines keep the site useful
-    and safe. Submissions that break them are declined, and repeat offenders lose access.
+    {SITE.name} welcomes articles and comments from anyone who builds or studies technology. These guidelines keep the
+    site useful, honest and safe. Submissions that break them are declined, and repeat or serious breaches lose access.
   </p>
 
   <h2>What we publish</h2>
   <ul>
-    <li>Original articles about software, hardware, developer tools, data, security, cloud, AI for developers, and careers in tech.</li>
-    <li>Tutorials, comparisons, explainers, post-mortems, opinion grounded in experience.</li>
-    <li>At least 600 words, with no upper limit; most good articles are 800 to 2,000. Up to five outside links.</li>
+    <li><strong>Any area of technology</strong>: software, hardware, data, security, AI, networks, design, science behind technology, careers and studying it. If it is about technology and teaches the reader something real, it fits.</li>
+    <li><strong>Formats:</strong> tutorials, project write-ups, comparisons, explainers, interview and internship experiences, post-mortems, and opinion grounded in your own experience.</li>
+    <li><strong>Length:</strong> at least 600 words, with no upper limit; most good articles are 800 to 2,000. Up to five outside links.</li>
   </ul>
+
+  <h2>What a good article includes</h2>
+  <ul>
+    <li><strong>Your own work:</strong> what you built, ran, measured or experienced. Say plainly which numbers you measured and which are estimates.</li>
+    <li><strong>Sources:</strong> link the original source for facts, figures, quotes and news you did not produce yourself. Prefer official documentation and primary sources.</li>
+    <li><strong>Versions and dates</strong> for software, so readers know whether it still applies.</li>
+    <li><strong>Image descriptions</strong> that say what each image shows, and credit for images you did not make.</li>
+    <li><strong>A title that matches the article.</strong> No clickbait or claims the text does not support.</li>
+  </ul>
+
+  <h2>Using AI tools</h2>
+  <p>
+    You may use AI tools for help with research, outlines, code review or language, but the article must be your own
+    work and you are responsible for every claim in it. If AI helped substantially, say so at the end of the article.
+    Text produced by AI and published without real work by the author is declined.
+  </p>
 
   <h2>What we decline</h2>
   <ul>
     <li><strong>Spam and advertising:</strong> articles that exist to promote a product, service or link; affiliate link dumps; keyword stuffing.</li>
-    <li><strong>Copied content:</strong> text taken from documentation, other blogs or books, including lightly rewritten or machine-spun versions. AI-generated text that the author has not substantially rewritten and verified.</li>
-    <li><strong>Off-topic:</strong> anything that is not about technology or building things.</li>
-    <li><strong>Harmful content:</strong> hate, harassment, threats, sexual content, graphic violence, self-harm, illegal activity, malware or instructions that enable harm.</li>
-    <li><strong>Misleading content:</strong> fabricated results, undisclosed sponsorship, impersonation.</li>
+    <li><strong>Copied content:</strong> text taken from documentation, other sites or books, including rewritten or machine-spun versions.</li>
+    <li><strong>Not about technology.</strong></li>
+    <li><strong>Harmful content:</strong> hate, harassment, threats, sexual content, graphic violence, self-harm, content that harms children, illegal activity, malware or instructions that enable harm.</li>
+    <li><strong>Misleading content:</strong> fabricated results, undisclosed sponsorship or conflicts of interest, impersonation, unverified claims presented as fact.</li>
+    <li><strong>Personal data</strong> about other people without their consent.</li>
   </ul>
 
   <h2>How submissions are checked</h2>
   <ol>
     <li>Automatic checks for length, links and posting limits.</li>
     <li>An automated screen for harmful content.</li>
-    <li>An automated quality and topic review. Clear articles publish within minutes; borderline ones go to a human editor, usually within two days.</li>
+    <li>An automated quality, originality and topic review. Clear articles publish within minutes; articles that need a closer look go to an editor, usually within two days.</li>
+    <li>An editor can request changes, decline or remove any article, and sends the reason to the writer.</li>
     <li>After publishing, readers can report an article; three reports hide it until an editor reviews it.</li>
   </ol>
-  <p>Links in community articles carry <code>rel="ugc nofollow"</code>. New accounts can publish one article a day; established writers more.</p>
+  <p>
+    Articles appear in search engines only after they pass the quality review. Links in community articles carry
+    <code>rel="ugc nofollow"</code>. New accounts can publish one article a day; established writers more.
+  </p>
+
+  <h2>Corrections</h2>
+  <p>Fix mistakes in your article as soon as you find them; the article shows an "Updated" date. Readers can point out mistakes in the comments or through the <a href="/contact/">contact form</a>.</p>
 
   <h2>Comments</h2>
-  <p>Be specific, be kind, stay on topic. Disagree with ideas, not people. No self-promotion beyond a relevant link. The same harmful-content rules apply.</p>
+  <p>Be specific, be kind and stay on topic. Disagree with ideas, not people. No self-promotion beyond a relevant link. The same rules on harmful content apply.</p>
 
   <h2>Appeals</h2>
   <p>
-    If your submission was declined and you believe the decision was wrong, reply to the notification email or use the
+    If you think a decision was wrong, reply to the editor's message in your notifications or use the
     <a href="/contact/">contact form</a> with the article title. A person will look at it within a few days.
   </p>
 
   <h2>Your rights and responsibilities</h2>
-  <p>You keep the rights to what you write (see the <a href="/terms/">terms of use</a>). You are responsible for its accuracy and originality. You can unpublish your articles at any time.</p>
+  <p>You keep the rights to what you write (see the <a href="/terms/">terms of use</a>). You are responsible for its accuracy, originality and sources. You can unpublish your articles at any time.</p>
 </PageLayout>

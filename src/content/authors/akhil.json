@@ -1,11 +1,9 @@
 {
-  "name": "Akhil D",
+  "name": "Akhilendra Dwivedi",
   "handle": "akhil",
   "role": "Founder and editor, TrutiAI",
-  "bio": "Akhil D founded TrutiAI and edits every article published here. Akhil writes from India about web development, developer tools and cloud hosting, with a focus on things that can be built and run on free tiers, and mentors the students who write for the site.",
+  "bio": "Akhilendra Dwivedi founded TrutiAI and runs it from India. Akhilendra writes about software and technology, builds the free student tools on the site, and works with the students and writers who publish here.",
   "avatar": "../../assets/images/avatar-akhil.png",
-  "avatarAlt": "Portrait of Akhil D",
-  "links": {
-    "github": "https://github.com/akhil6174"
-  }
+  "avatarAlt": "Portrait of Akhilendra Dwivedi",
+  "links": {}
 }

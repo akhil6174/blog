@@ -1,4 +1,8 @@
 ---
+/**
+ * /about/ : who runs TrutiAI, what it publishes, how articles are checked, the free student tools, how the site is
+ * funded and how to reach us. Written to answer the questions readers and ad reviewers ask about a site.
+ */
 import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import PageLayout from '../layouts/PageLayout.astro';
@@ -11,43 +15,66 @@ const a = author.data;
 
 <PageLayout
   title={`About ${SITE.name}`}
-  description={`${SITE.name} is an independent tech blog by ${a.name}: practical tutorials, honest tool comparisons and clear explainers for developers.`}
-  intro={SITE.tagline}
+  description={`${SITE.name} is an independent technology publication from India, founded by ${a.name}: articles from people who build things, and free tools for students.`}
+  intro="An independent technology publication from India: articles written by people who build things, and free tools for students."
+  updated={SITE.legalUpdated}
 >
-  <h2>What this site is</h2>
+  <h2>What {SITE.name} is</h2>
   <p>
-    {SITE.name} is an independent publication about building software. Articles are written by people who build things,
-    and say how their claims were checked: what was run, what was measured, and what comes from other sources. We write for working developers and for people learning the craft, in plain English.
+    {SITE.name} is an independent website about technology. It publishes articles written by developers, engineers and
+    students about what they have built, learned and tested, and it offers free tools that help students with their
+    studies and careers. Articles can be about any area of technology, from writing code to the ideas behind it, as
+    long as they are original, accurate and useful to the reader.
   </p>
 
-  <h2>What we cover</h2>
-  <ul>
-    {SITE.topics.map((t) => <li>{t}</li>)}
-  </ul>
-
-  <h2>Who writes it</h2>
+  <h2>Who runs it</h2>
   <div class="not-prose my-6 flex items-start gap-5 rounded-lg border border-line bg-surface p-5 font-sans">
     <Image src={a.avatar} alt={a.avatarAlt} width={200} height={200} class="h-24 w-24 shrink-0 rounded-full object-cover" />
     <div>
       <p class="text-lg font-bold">{a.name}</p>
       <p class="text-sm text-muted">{a.role}</p>
       <p class="mt-2 font-serif text-base leading-relaxed">{a.bio}</p>
-      <p class="mt-3 text-sm"><a href={`/author/${a.handle}/`} class="text-accent underline">All articles by {a.name}</a></p>
     </div>
   </div>
   <p>
-    Community writers will be able to publish here too. Their articles carry their own byline and pass the same
-    editorial checks; see the <a href="/community-guidelines/">community guidelines</a>.
+    {SITE.name} is owned and operated by {a.name} in India. {a.name} decides what the site publishes, sets its
+    editorial rules and answers for its content. Writers publish under their own names, on their own writer pages.
   </p>
 
-  <h2>How we work</h2>
-  <ul>
-    <li><strong>Clear about evidence.</strong> We do not republish documentation or other sites' articles. Articles say what the writer ran or measured themselves and link the sources for everything else.</li>
-    <li><strong>Transparent.</strong> Where AI tools helped with a draft, diagram or code review, the article says so. Our <a href="/editorial-policy/">editorial policy</a> has the details.</li>
-    <li><strong>Corrected in the open.</strong> Mistakes are fixed in place with an updated date. Spotted one? <a href="/contact/">Tell us</a>.</li>
-    <li><strong>Independent.</strong> No sponsored posts without a clear label. See the <a href="/disclaimer/">disclaimer</a>.</li>
-  </ul>
+  <h2>How articles are checked</h2>
+  <ol>
+    <li><strong>Before publishing:</strong> every article goes through automatic checks for length, links, harmful content, copied text and quality. Articles that need a closer look are read by an editor before they go live, and an editor can decline any article.</li>
+    <li><strong>Evidence:</strong> writers say what they ran or measured themselves and link the sources for everything else. Articles that are mainly copied, machine-written without real work by the author, or misleading are declined.</li>
+    <li><strong>After publishing:</strong> readers can report an article; reported articles are reviewed and can be hidden or removed. Mistakes are corrected in place and the article shows an "Updated" date.</li>
+  </ol>
+  <p>The full rules are in the <a href="/editorial-policy/">editorial policy</a> and the <a href="/community-guidelines/">community guidelines</a>.</p>
+
+  <h2>Free tools for students</h2>
+  <p>
+    The <a href="/students/">student section</a> has free tools that run in your browser: a resume builder, a portfolio
+    website builder, a DSA practice sheet with progress tracking, and attendance, SGPA/CGPA and CGPA-to-percentage
+    calculators. They need no sign-up, and what you type stays on your device unless you choose to save it to your
+    account.
+  </p>
+
+  <h2>Students and writers</h2>
+  <p>
+    Anyone can sign in with Google and write. Students can also join as <a href="/students/campus-ambassadors/">Campus
+    Ambassadors</a> for their college or apply for internships. Their work is checked by the same rules as every other
+    article.
+  </p>
+
+  <h2>How the site is funded</h2>
+  <p>
+    {SITE.name} is funded by its owner and, in future, by advertising served by Google AdSense. Advertisers have no say
+    over what we publish. Sponsored content, if we ever publish any, will be clearly labelled. See the
+    <a href="/disclaimer/">disclaimer</a> and the <a href="/privacy/">privacy policy</a>.
+  </p>
 
   <h2>Contact</h2>
-  <p>Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> or <a href={`mailto:${SITE.altEmail}`}>{SITE.altEmail}</a>, or use the <a href="/contact/">contact form</a>. {SITE.name} is published from India.</p>
+  <p>
+    Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> or <a href={`mailto:${SITE.altEmail}`}>{SITE.altEmail}</a>,
+    or use the <a href="/contact/">contact form</a>. We reply within two working days. To report a mistake, a copyright
+    problem or an article that breaks our rules, use the same addresses; see the <a href="/terms/">terms of use</a>.
+  </p>
 </PageLayout>
