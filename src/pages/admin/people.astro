@@ -103,6 +103,32 @@ const groups = [
           msg.textContent = 'Uploaded. Save to keep it.';
         } catch { msg.textContent = 'That image could not be read.'; }
       });
+      // Fill from a TrutiAI account: only fields the person has set; everything stays editable.
+      f.querySelector('.lookup').addEventListener('click', async () => {
+        const out = f.querySelector('.lookup-msg');
+        const email = f.querySelector('.lookup-email').value.trim();
+        if (!email) { out.textContent = 'Type their email first.'; return; }
+        out.textContent = 'Looking up…';
+        const r = await fetch('/api/admin/people?email=' + encodeURIComponent(email));
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { out.textContent = d.error || 'Not found.'; out.className = 'lookup-msg mt-1 block text-xs text-red-700'; return; }
+        const filled = [];
+        for (const k of ['name', 'college', 'github', 'linkedin', 'website', 'summary', 'role']) {
+          const el = f.querySelector(`[name=${k}]`);
+          if (el && d[k]) { el.value = d[k]; filled.push(k); }
+        }
+        // A role typed next to the email wins; otherwise the one from their ambassador/intern status (if any).
+        const myRole = f.querySelector('.lookup-role').value.trim();
+        if (myRole) { f.querySelector('[name=role]').value = myRole; if (!filled.includes('role')) filled.push('role'); }
+        if (d.kind) f.querySelector('[name=kind]').value = d.kind;
+        if (d.photo) {
+          hidden.value = d.photo;
+          preview.innerHTML = `<img src="${d.photo}" alt="" width="56" height="56" referrerpolicy="no-referrer" class="h-14 w-14 rounded-full object-cover">`;
+          filled.push('photo');
+        }
+        out.className = 'lookup-msg mt-1 block text-xs text-accent';
+        out.textContent = `Filled: ${filled.join(', ') || 'nothing (their profile is empty)'}${d.isAmbassador ? ' · they are a campus ambassador' : d.isIntern ? ' · they have an internship code' : ''}. Add the period and anything else, then save.`;
+      });
       f.querySelector('.photo-clear').addEventListener('click', () => { hidden.value = ''; preview.innerHTML = '<span class="flex h-14 w-14 items-center justify-center rounded-full bg-tint text-xs text-muted">Photo</span>'; msg.textContent = 'Photo removed. Save to keep the change.'; });
       f.addEventListener('submit', (e) => {
         e.preventDefault();

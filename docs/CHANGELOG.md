@@ -5,6 +5,16 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-11-28 · People page admin: fill a profile from an email
+
+- `/admin/people` add/edit form has an email box with "Fill from account": it fills name, photo, college, GitHub, LinkedIn, website and bio from that person's TrutiAI account (whatever they have set), picks intern or ambassador (an ambassador's college comes from their assignment), and suggests a role. An optional role box next to the email sets your own role (used instead of the suggestion, e.g. for someone who is neither). Everything stays editable before saving. `GET /api/admin/people?email=`.
+- Profile photos may now also be the person's Google profile photo. Test: `tests/e2e/people-lookup.e2e.mjs` (15 checks).
+
+### 2026-11-28 · Campus Ambassadors page: only the list of ambassadors
+
+- `/students/campus-ambassadors/` no longer shows colleges still looking for an ambassador or the "N ambassadors so far · N colleges" counts; it shows the role, benefits and the list of current ambassadors.
+- `/people/` section buttons no longer show counts.
+
 ### 2026-11-28 · Replies to admin messages; messages deleted after 30 days (D-050)
 
 - Recipients (ambassadors, interns, writers who got a suggestion) can reply under the message on `/me/notices/<id>/`. Each person has a private conversation with the admin; others never see it.

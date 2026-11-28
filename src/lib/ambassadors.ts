@@ -117,7 +117,7 @@ export async function listColleges(opts: { q?: string; status?: 'all' | 'open' |
   };
 }
 
-/** Public: current ambassadors (name, photo, profile link, college) and colleges still looking for one. */
+/** Public: current ambassadors (name, photo, profile link, college). */
 export async function publicAmbassadors() {
   const d = db();
   const people = await d
@@ -126,8 +126,7 @@ export async function publicAmbassadors() {
     .innerJoin(user, eq(user.id, colleges.ambassadorId))
     .where(isNull(user.bannedAt))
     .orderBy(asc(colleges.name));
-  const open = await d.select({ name: colleges.name, city: colleges.city, state: colleges.state }).from(colleges).where(isNull(colleges.ambassadorId)).orderBy(asc(colleges.state), asc(colleges.name)).limit(500);
-  return { people, open };
+  return { people };
 }
 
 /** The college a user is ambassador for, or null (for the badge). */

@@ -1,6 +1,6 @@
 /**
  * Campus ambassadors: add colleges, one ambassador per college (and per person), badge on the writer page and
- * /me, public page lists ambassadors and open colleges, certificate tracking, removal, admin-only actions.
+ * /me, public page lists ambassadors (not open colleges or counts), certificate tracking, removal, admin-only actions.
  * Run against `npm run preview` with dev login:  node tests/e2e/ambassadors.e2e.mjs
  */
 import { chromium } from '@playwright/test';
@@ -49,7 +49,7 @@ check('the ambassador is notified', (await html(amb, '/me/notifications/')).incl
 const anon = await b.newContext();
 const pub = await html(anon, '/students/campus-ambassadors/');
 check('public page lists the ambassador with college', pub.includes(me.user.name) && pub.includes(A));
-check('public page lists open colleges', pub.includes(B));
+check('public page does not list open colleges or counts', !pub.includes(B) && !/looking for one|ambassadors so far/.test(pub));
 check('public page explains the benefits', /Certificate/.test(pub) && /Internship priority/.test(pub) && /Your name on the site/.test(pub));
 check('students hub links to it', (await html(anon, '/students/')).includes('/students/campus-ambassadors/'));
 

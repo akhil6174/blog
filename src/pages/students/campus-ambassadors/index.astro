@@ -1,7 +1,7 @@
 ---
 /**
- * /students/campus-ambassadors/ : the Campus Ambassador role, benefits, current ambassadors (name and college) and
- * colleges still looking for one. Ambassadors are recruited off-site (LinkedIn, email), so there is no form.
+ * /students/campus-ambassadors/ : the Campus Ambassador role, benefits and current ambassadors (name and college).
+ * Open colleges and counts are not shown (owner decision). Ambassadors are recruited off-site (LinkedIn, email), so there is no form.
  * On-demand: the list changes when the editor assigns someone on /admin/ambassadors.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -10,10 +10,8 @@ import { breadcrumbJsonLd } from '../../../lib/seo';
 import { SITE } from '../../../lib/site';
 
 export const prerender = false;
-const { people, open } = await publicAmbassadors();
+const { people } = await publicAmbassadors();
 const siteUrl = (Astro.site ?? new URL('https://trutiai.in/')).href;
-const byState = new Map<string, typeof open>();
-for (const c of open) byState.set(c.state || 'Other', [...(byState.get(c.state || 'Other') ?? []), c]);
 const fmt = (d: Date | null) => (d ? d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', year: 'numeric' }) : '');
 const benefits = [
   ['Certificate', 'A TrutiAI Campus Ambassador certificate at the end of your term, for your resume and LinkedIn.'],
@@ -28,13 +26,12 @@ const duties = [
 ];
 ---
 
-<BaseLayout title="Campus Ambassadors" description="Become TrutiAI's Campus Ambassador for your college: one student per college, with a certificate, your name on the site and internship priority. See current ambassadors and open colleges." jsonLd={[breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Students', url: `${siteUrl}students/` }, { name: 'Campus Ambassadors', url: `${siteUrl}students/campus-ambassadors/` }])]} full>
+<BaseLayout title="Campus Ambassadors" description="Become TrutiAI's Campus Ambassador for your college: one student per college, with a certificate, your name on the site and internship priority. See current ambassadors." jsonLd={[breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Students', url: `${siteUrl}students/` }, { name: 'Campus Ambassadors', url: `${siteUrl}students/campus-ambassadors/` }])]} full>
   <section class="border-b border-line bg-tint">
     <div class="mx-auto max-w-6xl px-4 py-14 md:py-16">
       <nav aria-label="Breadcrumb" class="font-sans text-sm text-muted"><a href="/students/" class="hover:text-accent">Students</a> / <span class="text-ink">Campus Ambassadors</span></nav>
       <h1 class="mt-3 max-w-3xl font-sans text-4xl font-bold leading-tight tracking-tight md:text-5xl">Campus <span class="text-accent">Ambassadors</span></h1>
       <p class="mt-4 max-w-2xl font-serif text-lg text-muted md:text-xl">One student per college represents TrutiAI on campus: sharing free tools and practical tech articles with classmates, and bringing their college’s needs to us.</p>
-      <p class="mt-6 font-sans text-sm text-muted"><strong class="text-ink">{people.length}</strong> {people.length === 1 ? 'ambassador' : 'ambassadors'} so far{open.length > 0 && <> · <strong class="text-ink">{open.length}</strong> {open.length === 1 ? 'college' : 'colleges'} looking for one</>}</p>
     </div>
   </section>
 
@@ -76,19 +73,5 @@ const duties = [
       )}
     </section>
 
-    {open.length > 0 && (
-      <section class="mb-16 border-t border-line py-12" aria-labelledby="open">
-        <h2 id="open" class="text-2xl font-bold tracking-tight">Colleges looking for an ambassador</h2>
-        <p class="mt-2 text-muted">Study at one of these? Write to {SITE.contactEmail}.</p>
-        <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[...byState.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([state, list]) => (
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-muted">{state}</p>
-              <ul class="mt-2 grid gap-1 text-sm">{list.map((c) => <li>{c.name}{c.city && <span class="text-muted"> · {c.city}</span>}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </section>
-    )}
   </div>
 </BaseLayout>

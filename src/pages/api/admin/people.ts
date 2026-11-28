@@ -1,9 +1,14 @@
 /**
  * POST /api/admin/people : manage the public /people/ page (admin only, via middleware; every change audited).
  * Actions: save { person } (add or edit), publish { id, published }, delete { id }, settings { open?, auto? }.
+ * GET /api/admin/people?email=… : fills the form from that person's TrutiAI account (name, photo, college, GitHub,
+ * LinkedIn, website, bio) and suggests intern or ambassador.
  */
 import type { APIRoute } from 'astro';
+import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { ambassadorCollege } from '../../../lib/ambassadors';
+import { db, internCodes, user } from '../../../lib/db';
 import { audit } from '../../../lib/audit';
 import { MEDIA_PATH } from '../../../lib/media';
 import { deletePerson, refreshPeoplePage, savePerson, setPublished } from '../../../lib/people';
@@ -13,6 +18,33 @@ import { setSetting } from '../../../lib/db/settings';
 export const prerender = false;
 const json = (b: unknown, status = 200) => Response.json(b, { status, headers: { 'cache-control': 'no-store' } });
 
+/** Photos: uploaded to TrutiAI, or the person's Google profile photo. */
+const PHOTO = (v: string) => MEDIA_PATH.test(v) || /^https:\/\/lh\d\.googleusercontent\.com\/[^\s"<>]+$/.test(v);
+
+export const GET: APIRoute = async ({ url }) => {
+  const email = (url.searchParams.get('email') ?? '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Enter a valid email.' }, 400);
+  const d = db();
+  const u = await d.query.user.findFirst({ where: eq(sql`lower(${user.email})`, email) });
+  if (!u) return json({ error: 'No TrutiAI account uses this email. Ask them to sign in once with Google, or fill the form by hand.' }, 404);
+  const amb = await ambassadorCollege(u.id);
+  const intern = await d.query.internCodes.findFirst({ where: eq(sql`lower(${internCodes.email})`, email), columns: { code: true } });
+  const kind = amb ? 'ambassador' : 'intern';
+  return json({
+    name: u.name,
+    photo: u.image && PHOTO(u.image) ? u.image : '',
+    college: amb ?? u.college ?? '',
+    github: u.github ?? '',
+    linkedin: u.linkedin ?? '',
+    website: u.website ?? '',
+    summary: u.bio ?? '',
+    kind,
+    role: amb ? 'Campus Ambassador' : intern ? 'Technical Content Intern' : '',
+    isAmbassador: !!amb,
+    isIntern: !!intern,
+  });
+};
+
 const opt = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
 const https = (label: string) => z.string().trim().max(300).optional().transform((v) => v || null)
   .refine((v) => v === null || /^https:\/\/[^\s]+$/.test(v), `${label} must start with https://`);
@@ -21,7 +53,7 @@ const Person = z.object({
   id: z.number().int().positive().optional(),
   kind: z.enum(['intern', 'ambassador']),
   name: z.string().trim().min(2, 'Name needs at least 2 characters.').max(80),
-  photo: z.string().trim().max(200).optional().transform((v) => v || null).refine((v) => v === null || MEDIA_PATH.test(v), 'Upload the photo with the "Upload photo" button.'),
+  photo: z.string().trim().max(600).optional().transform((v) => v || null).refine((v) => v === null || PHOTO(v), 'Upload the photo with the "Upload photo" button.'),
   role: opt(100),
   college: opt(120),
   period: opt(60),
