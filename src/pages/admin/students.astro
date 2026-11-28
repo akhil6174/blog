@@ -1,0 +1,105 @@
+---
+/**
+ * /admin/students : how many signed-up students named each college in their profile (admin only, via middleware).
+ * Colleges are matched ignoring letter case and extra spaces; each row opens to list the students (name, email,
+ * joined, role, ambassador). Search by college or student; sort by count or name. Banned accounts are left out.
+ */
+import { desc, isNull } from 'drizzle-orm';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { colleges, db, user } from '../../lib/db';
+
+export const prerender = false;
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim().toLowerCase().slice(0, 80);
+const sort = Astro.url.searchParams.get('sort') === 'name' ? 'name' : 'count';
+const d = db();
+const users = await d
+  .select({ id: user.id, name: user.name, email: user.email, college: user.college, role: user.role, handle: user.handle, createdAt: user.createdAt })
+  .from(user).where(isNull(user.bannedAt)).orderBy(desc(user.createdAt)).limit(20000);
+const listed = await d.select({ name: colleges.name, ambassadorId: colleges.ambassadorId }).from(colleges);
+const key = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+const official = new Map(listed.map((c) => [key(c.name), c]));
+
+type Group = { key: string; name: string; inList: boolean; ambassadorId: string | null; students: typeof users; thisMonth: number; spellings: Map<string, number> };
+const groups = new Map<string, Group>();
+const monthStart = (() => { const n = new Date(Date.now() + 330 * 60_000); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), 1) - 330 * 60_000); })();
+let withoutCollege = 0;
+for (const u of users) {
+  if (!u.college?.trim()) { withoutCollege++; continue; }
+  const k = key(u.college);
+  const g = groups.get(k) ?? { key: k, name: '', inList: official.has(k), ambassadorId: official.get(k)?.ambassadorId ?? null, students: [], thisMonth: 0, spellings: new Map() };
+  g.students.push(u);
+  if (u.createdAt >= monthStart) g.thisMonth++;
+  g.spellings.set(u.college.trim(), (g.spellings.get(u.college.trim()) ?? 0) + 1);
+  groups.set(k, g);
+}
+// Show the official list spelling when there is one, else the most common spelling students typed.
+for (const g of groups.values()) g.name = official.get(g.key)?.name ?? [...g.spellings.entries()].sort((a, b) => b[1] - a[1])[0]![0];
+let rows = [...groups.values()];
+if (q) rows = rows.filter((g) => g.key.includes(q) || g.students.some((s) => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)));
+rows.sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : b.students.length - a.students.length || a.name.localeCompare(b.name)));
+const withCollege = users.length - withoutCollege;
+const fmt = (x: Date) => x.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+const link = (o: Record<string, string>) => { const u = new URLSearchParams({ ...(q ? { q } : {}), ...(sort !== 'count' ? { sort } : {}), ...o }); for (const [k, v] of [...u.entries()]) if (!v) u.delete(k); const s = u.toString(); return s ? `?${s}` : '?'; };
+---
+
+<BaseLayout title="Students by college" description="Signed-up students grouped by college." noindex wide>
+  <div class="mx-auto max-w-5xl py-8 font-sans">
+    <p class="text-sm"><a href="/admin/" class="text-muted underline">← Editor dashboard</a></p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight">Students by college</h1>
+    <p class="text-sm text-muted">Everyone who signed in and named a college in their profile, grouped by college (letter case and extra spaces ignored). Open a college to see its students.</p>
+
+    <section class="mt-6 grid gap-3 sm:grid-cols-4" aria-label="Totals">
+      {[['Signed-up accounts', users.length], ['With a college', withCollege], ['Colleges', groups.size], ['No college set', withoutCollege]].map(([k, v]) => (
+        <div class="rounded-xl border border-line bg-surface p-4"><p class="text-2xl font-bold tabular-nums">{Number(v).toLocaleString('en-IN')}</p><p class="text-xs text-muted">{k}</p></div>
+      ))}
+    </section>
+
+    <form method="get" class="mt-6 flex flex-wrap items-center gap-2 text-sm">
+      <input name="q" value={q} placeholder="Search college, student name or email" class="w-72 rounded border border-line px-3 py-1.5" />
+      {sort !== 'count' && <input type="hidden" name="sort" value={sort} />}
+      <button class="rounded border border-line px-3 py-1.5">Search</button>
+      {q && <a href={link({ q: '' })} class="text-muted underline">Clear</a>}
+      <span class="ml-auto text-muted">Sort:</span>
+      <a href={link({ sort: '' })} class:list={['rounded-full px-3 py-1', sort === 'count' ? 'bg-ink text-white' : 'border border-line']}>Most students</a>
+      <a href={link({ sort: 'name' })} class:list={['rounded-full px-3 py-1', sort === 'name' ? 'bg-ink text-white' : 'border border-line']}>A–Z</a>
+    </form>
+
+    {rows.length === 0 ? <p class="mt-6 text-sm text-muted">{groups.size === 0 ? 'No student has named a college yet.' : 'Nothing matches.'}</p> : (
+      <ul class="mt-4 grid gap-2" data-testid="colleges">
+        {rows.map((g) => (
+          <li class="rounded-xl border border-line bg-surface" data-college={g.key}>
+            <details open={!!q && rows.length <= 3}>
+              <summary class="flex cursor-pointer list-none flex-wrap items-center gap-3 px-4 py-3">
+                <span class="text-muted" aria-hidden="true">▸</span>
+                <span class="min-w-0 flex-1">
+                  <span class="font-semibold">{g.name}</span>
+                  <span class="ml-2 text-xs text-muted">{g.inList ? (g.ambassadorId ? 'has an ambassador' : 'in your college list') : 'not in your college list'}{g.spellings.size > 1 && ` · ${g.spellings.size} spellings`}</span>
+                </span>
+                {g.thisMonth > 0 && <span class="rounded-full bg-tint px-2 py-0.5 text-xs font-semibold text-accent-strong">+{g.thisMonth} this month</span>}
+                <span class="text-lg font-bold tabular-nums" data-testid="count">{g.students.length}</span>
+                <span class="text-xs text-muted">{g.students.length === 1 ? 'student' : 'students'}</span>
+              </summary>
+              <div class="overflow-x-auto border-t border-line">
+                <table class="w-full text-left text-sm">
+                  <thead class="text-xs text-muted"><tr><th class="px-4 py-2">Name</th><th class="px-4 py-2">Email</th><th class="px-4 py-2">Joined</th><th class="px-4 py-2">Role</th></tr></thead>
+                  <tbody class="divide-y divide-line">
+                    {g.students.map((s) => (
+                      <tr>
+                        <td class="px-4 py-2">{s.handle ? <a href={`/writer/${s.handle}/`} target="_blank" class="hover:underline">{s.name}</a> : s.name}{s.id === g.ambassadorId && <span class="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white">Ambassador</span>}</td>
+                        <td class="px-4 py-2 text-muted">{s.email}</td>
+                        <td class="whitespace-nowrap px-4 py-2 text-muted">{fmt(s.createdAt)}</td>
+                        <td class="px-4 py-2 text-muted">{s.role}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {g.spellings.size > 1 && <p class="px-4 py-2 text-xs text-muted">Typed as: {[...g.spellings.entries()].map(([n, c]) => `${n} (${c})`).join(' · ')}</p>}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</BaseLayout>

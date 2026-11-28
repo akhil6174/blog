@@ -5,6 +5,11 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-11-28 · Admin: students by college
+
+- `/admin/students` (dashboard button and account menu): signed-up students grouped by the college in their profile (letter case and spaces ignored), with totals, "+N this month", whether the college is in your list and has an ambassador, and a dropdown listing each student (name, email, joined, role, ambassador badge). Search by college, student name or email; sort by count or A–Z. Banned accounts excluded.
+- Test: `tests/e2e/students-by-college.e2e.mjs` (11 checks).
+
 ### 2026-11-28 · About, Terms, Privacy and Community guidelines strengthened; founder name
 
 - Founder shown as **Akhilendra Dwivedi** everywhere (site settings, author profile, About, footer "Owned and operated by"). The founder's GitHub link was removed from the author profile and its structured data; writer pages of admins no longer show GitHub or LinkedIn.
