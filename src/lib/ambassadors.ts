@@ -65,16 +65,30 @@ export async function assignAmbassador(collegeId: number, email: string): Promis
   const other = await d.query.colleges.findFirst({ where: eq(colleges.ambassadorId, u!.id), columns: { name: true } });
   if (other) fail(`${u!.name} is already the ambassador for ${other.name}.`);
   await d.update(colleges).set({ ambassadorId: u!.id, ambassadorSince: new Date(), certificateSentAt: null, ambassadorCode: null }).where(eq(colleges.id, collegeId));
-  if (!u!.college) await d.update(user).set({ college: c!.name, updatedAt: new Date() }).where(eq(user.id, u!.id));
+  // The ambassador's profile always names the college they represent.
+  await d.update(user).set({ college: c!.name, updatedAt: new Date() }).where(eq(user.id, u!.id));
   await refreshWriterPage(u!.id);
   await notify(u!.id, 'announcement', `You are now the TrutiAI Campus Ambassador for ${c!.name}. Your badge is on your writer page.`, '/students/campus-ambassadors/');
   return { name: u!.name, college: c!.name };
 }
 
 export async function removeAmbassador(collegeId: number): Promise<void> {
-  const c = await db().query.colleges.findFirst({ where: eq(colleges.id, collegeId), columns: { ambassadorId: true } });
-  await db().update(colleges).set({ ambassadorId: null, ambassadorSince: null, certificateSentAt: null, ambassadorCode: null }).where(eq(colleges.id, collegeId));
-  if (c?.ambassadorId) await refreshWriterPage(c.ambassadorId);
+  const d = db();
+  const c = await d.query.colleges.findFirst({ where: eq(colleges.id, collegeId), columns: { ambassadorId: true, name: true } });
+  await d.update(colleges).set({ ambassadorId: null, ambassadorSince: null, certificateSentAt: null, ambassadorCode: null }).where(eq(colleges.id, collegeId));
+  if (c?.ambassadorId) {
+    // The college was set by the ambassador role; clear it so they no longer count as a student there (they can add
+    // their real college again on their profile, which is no longer locked).
+    await d.update(user).set({ college: null, updatedAt: new Date() }).where(and(eq(user.id, c.ambassadorId), sql`lower(trim(${user.college})) = ${c.name.trim().toLowerCase()}`));
+    await refreshWriterPage(c.ambassadorId);
+  }
+}
+
+/** Hourly repair: every ambassador's profile names the college they represent (fixes older assignments). */
+export async function syncAmbassadorColleges(): Promise<void> {
+  await db().run(sql`update ${user} set college = (select ${colleges.name} from ${colleges} where ${colleges.ambassadorId} = ${user.id}), updated_at = unixepoch()
+    where ${user.id} in (select ${colleges.ambassadorId} from ${colleges} where ${colleges.ambassadorId} is not null)
+      and coalesce(${user.college}, '') != (select ${colleges.name} from ${colleges} where ${colleges.ambassadorId} = ${user.id})`);
 }
 
 export async function setCertificate(collegeId: number, sent: boolean): Promise<void> {

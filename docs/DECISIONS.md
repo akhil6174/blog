@@ -315,6 +315,11 @@ Format: context (the situation), decision (what we do), consequences (what it co
 - **Why not print-to-PDF or an image export:** the browser print dialog differs on every phone and adds page headers; HTML-to-image libraries produce a picture of the resume, which applicant tracking systems cannot read. pdf-lib gives the same file everywhere with selectable text, at no server cost.
 - **Trade-offs:** standard fonts cover Latin characters only, so Hindi or emoji show as "?" (the page warns). Typography is limited to Times and Helvetica; embedding other fonts would add 100–300 KB per font.
 
+## D-052 · An ambassador's profile college is derived from the role
+
+- **Date:** 2026-11-28 · **Status:** accepted
+- **Decision:** While someone is an ambassador, their profile college equals the college they represent (set on assign and code redeem, enforced on save, repaired on /me and hourly). On removal the college is cleared if it is still that college, because the role set it; the student can add their real college again.
+
 ## D-051 · Site diagnosis follow-up: Explore is the one listing; claims describe the real process
 
 - **Date:** 2026-11-28 · **Status:** accepted

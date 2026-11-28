@@ -5,6 +5,13 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-11-28 · Fix: an ambassador's profile college follows their role (D-052)
+
+- Assigning an ambassador by email now always sets their profile college to that college (before, an existing college was kept, so someone moved to another college still showed the old one, locked).
+- Removing an ambassador clears that college from their profile, so they no longer count as a student there; the field is unlocked and they can add their real college.
+- Ambassadors whose profile shows the wrong college are repaired when they open their dashboard and by the hourly job.
+- Test: `tests/e2e/ambassador-college.e2e.mjs` (8 checks).
+
 ### 2026-11-28 · Admin: students by college
 
 - `/admin/students` (dashboard button and account menu): signed-up students grouped by the college in their profile (letter case and spaces ignored), with totals, "+N this month", whether the college is in your list and has an ambassador, and a dropdown listing each student (name, email, joined, role, ambassador badge). Search by college, student name or email; sort by count or A–Z. Banned accounts excluded.

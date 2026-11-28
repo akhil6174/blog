@@ -28,6 +28,11 @@ const [{ unread }] = await d.select({ unread: sql<number>`count(*)` }).from(noti
 const stats = await writerStats(mine);
 const amb = await ambassadorStats(user.id);
 const ambassadorOf = amb?.college ?? null;
+// An ambassador's profile always names the college they represent (repairs profiles from older assignments).
+if (amb && profile && profile.college !== amb.college) {
+  await d.update(userTable).set({ college: amb.college, updatedAt: new Date() }).where(eq(userTable.id, user.id));
+  profile.college = amb.college;
+}
 const months = lastMonths(12);
 const ambSeries = amb ? months.map((key) => ({ key, label: monthShort(key), value: amb.byMonth.get(key) ?? 0 })) : [];
 const colleges = await collegeNames();
