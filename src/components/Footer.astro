@@ -44,13 +44,13 @@ const legal = [
       </nav>
       <nav aria-label="Site">
         <p class="font-semibold text-ink">{SITE.name}</p>
-        <ul class="mt-3 grid gap-2">{site.map((l) => <li><a href={l.href} class="hover:text-accent">{l.label}</a></li>)}</ul>
+        <ul class="mt-3 grid gap-2">{site.map((l) => <li><a href={l.href} class="hover:text-accent">{l.label}</a></li>)}<li hidden data-products-link><a href="/products/" class="hover:text-accent">Products and services</a></li></ul>
       </nav>
       <nav aria-label="Policies">
         <p class="font-semibold text-ink">Policies</p>
         <ul class="mt-3 grid gap-2">{legal.map((l) => <li><a href={l.href} class="hover:text-accent">{l.label}</a></li>)}</ul>
       </nav>
     </div>
-    <p class="mt-10 border-t border-line pt-6">© {year} {SITE.name}. Owned and operated by {SITE.author.name}, India.</p>
+    <p class="mt-10 border-t border-line pt-6">© {year} {SITE.name}. Made in India.</p>
   </div>
 </footer>

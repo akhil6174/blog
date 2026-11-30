@@ -261,6 +261,15 @@ Every file in the repository (generated folders excluded) with what it does. Upd
 | `src/pages/api/admin/message-reply.ts` | Admin answers a recipient |
 | `src/pages/api/me/notices.ts` | A recipient replies to a message |
 | `drizzle/0014_notice_replies.sql` | Migration: `notice_replies` |
+| `src/lib/offerings.ts` | Products and services: list, public list, by address |
+| `src/lib/simple-md.ts` | Safe simple Markdown, addresses and download file rules (pure) |
+| `src/pages/products/index.astro`, `src/pages/products/[slug].astro` | Public Products page and each product or service page |
+| `src/pages/files/[key]/[name].ts` | Serves product downloads from KV |
+| `src/pages/api/site.ts` | Public switches for the header and footer (Products link) |
+| `src/pages/admin/products/index.astro`, `src/pages/admin/products/[id].astro` | Admin: products page switch, list, editor |
+| `src/pages/api/admin/products.ts`, `src/pages/api/admin/product-file.ts` | Admin actions and download upload |
+| `drizzle/0015_offerings.sql` | Migration: `offerings` |
+| `tests/simple-md.test.ts`, `tests/e2e/products.e2e.mjs` | Products tests |
 | `src/pages/admin/students.astro` | Admin: signed-up students grouped by college, with lists |
 | `tests/e2e/ambassador-college.e2e.mjs` | Ambassador profile college follows the role |
 | `tests/e2e/students-by-college.e2e.mjs` | Students by college test |

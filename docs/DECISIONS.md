@@ -315,6 +315,12 @@ Format: context (the situation), decision (what we do), consequences (what it co
 - **Why not print-to-PDF or an image export:** the browser print dialog differs on every phone and adds page headers; HTML-to-image libraries produce a picture of the resume, which applicant tracking systems cannot read. pdf-lib gives the same file everywhere with selectable text, at no server cost.
 - **Trade-offs:** standard fonts cover Latin characters only, so Hindi or emoji show as "?" (the page warns). Typography is limited to Times and Helvetica; embedding other fonts would add 100–300 KB per font.
 
+## D-053 · Products and services in D1, downloads in KV, header link via a cached switch
+
+- **Date:** 2026-11-30 · **Status:** accepted
+- **Decision:** One `offerings` table for products and services, each with its own page written in a small, safe Markdown subset (everything escaped; only https and site links/images). Downloads are stored in KV (no card for R2), streamed in and out so large files stay within the Worker CPU limit; limited to zip, pdf, crx, xpi, vsix and apk up to 20 MB, always sent as attachments. Executables (.exe, .msi) are not allowed, to protect the domain's reputation with browsers and Google. The static header and footer reveal the Products link from a tiny edge-cached `/api/site` switch, checked once per visit.
+- **Note:** Chrome does not install `.crx` files from websites; offer extensions through the Chrome Web Store link, or a zip with "Load unpacked" steps for testers.
+
 ## D-052 · An ambassador's profile college is derived from the role
 
 - **Date:** 2026-11-28 · **Status:** accepted

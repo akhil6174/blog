@@ -542,4 +542,40 @@ export const toolUsage = sqliteTable(
   (t) => [primaryKey({ columns: [t.day, t.tool, t.action] })],
 );
 
-export const schema = { user, session, account, verification, posts, postRevisions, postStats, raises, tags, postTags, comments, reports, moderationLog, auditLog, settings, bookmarks, notifications, competitions, competitionEntries, rewards, applications, internCodes, colleges, dsaProgress, people, notices, noticeReplies, events, toolUsage };
+/**
+ * Products and services shown on /products/ (D-053), each with its own page /products/<slug>/. Admin-managed.
+ * gallery: JSON array of /media/ image paths. links: JSON [{ label, url }]. files: JSON [{ label, key, name, size, type }]
+ * for downloads stored in KV (served at /files/<key>/<name>).
+ */
+export const offerings = sqliteTable(
+  'offerings',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    kind: text('kind', { enum: ['product', 'service'] }).notNull(),
+    slug: text('slug').notNull(),
+    name: text('name').notNull(),
+    tagline: text('tagline'),
+    /** Short text for the card. */
+    summary: text('summary'),
+    /** The page body, in simple Markdown. */
+    body: text('body'),
+    icon: text('icon'),
+    cover: text('cover'),
+    gallery: text('gallery').notNull().default('[]'),
+    links: text('links').notNull().default('[]'),
+    files: text('files').notNull().default('[]'),
+    /** Free text shown as a badge, e.g. "Live", "Beta", "Coming soon", "Free". */
+    badge: text('badge'),
+    /** Services: e.g. "From ₹15,000" or "Contact us". */
+    price: text('price'),
+    ctaLabel: text('cta_label'),
+    ctaUrl: text('cta_url'),
+    published: integer('published', { mode: 'boolean' }).notNull().default(false),
+    sort: integer('sort').notNull().default(100),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(now),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(now),
+  },
+  (t) => [uniqueIndex('offerings_slug_idx').on(t.slug), index('offerings_kind_idx').on(t.kind, t.published, t.sort)],
+);
+
+export const schema = { user, session, account, verification, posts, postRevisions, postStats, raises, tags, postTags, comments, reports, moderationLog, auditLog, settings, bookmarks, notifications, competitions, competitionEntries, rewards, applications, internCodes, colleges, dsaProgress, people, notices, noticeReplies, events, toolUsage, offerings };

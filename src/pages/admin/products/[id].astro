@@ -1,0 +1,197 @@
+---
+/**
+ * /admin/products/<id>/ and /admin/products/new/?kind=product|service : edit one product or service and its page
+ * (admin only, via middleware) (D-053): name, address, tagline, card text, badge, price, button, description in
+ * simple Markdown, icon, cover, screenshots, links and downloadable files.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getById, productPath, type OfferingView } from '../../../lib/offerings';
+import { FILE_MAX_BYTES, FILE_TYPES } from '../../../lib/simple-md';
+
+export const prerender = false;
+
+const isNew = Astro.params.id === 'new';
+let o: OfferingView | null = null;
+if (!isNew) {
+  const id = Number(Astro.params.id);
+  o = Number.isInteger(id) && id > 0 ? await getById(id) : null;
+  if (!o) return new Response('Not found', { status: 404 });
+}
+const kind = (o?.kind ?? (Astro.url.searchParams.get('kind') === 'service' ? 'service' : 'product')) as 'product' | 'service';
+const v = (x: string | null | undefined) => x ?? '';
+const field = 'rounded border border-line bg-page px-3 py-2';
+const initial = { gallery: o?.gallery ?? [], links: o?.links ?? [], files: o?.files ?? [] };
+const accept = Object.keys(FILE_TYPES).map((e) => `.${e}`).join(',');
+---
+
+<BaseLayout title={isNew ? `Add ${kind}` : `Edit ${o!.name}`} description="Edit a product or service." noindex wide>
+  <div class="mx-auto max-w-4xl py-8 font-sans">
+    <p class="text-sm"><a href="/admin/products/" class="text-muted underline">← Products and services</a></p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight">{isNew ? `Add a ${kind}` : `Edit ${o!.name}`}</h1>
+    {o && <p class="text-sm text-muted">Page: <a href={productPath(o.slug)} target="_blank" class="underline">{productPath(o.slug)}</a> {!o.published && '(hidden: only you can preview it)'}</p>}
+    <p id="flash" class="mt-3 min-h-5 text-sm text-accent" role="status"></p>
+
+    <form id="f" class="grid gap-5 text-sm" data-id={o?.id ?? ''}>
+      <section class="grid gap-3 rounded-xl border border-line bg-surface p-4">
+        <div class="grid gap-3 sm:grid-cols-[10rem_1fr]">
+          <label class="grid gap-1"><span class="font-semibold">Type</span><select name="kind" class={field}><option value="product" selected={kind === 'product'}>Product</option><option value="service" selected={kind === 'service'}>Service</option></select></label>
+          <label class="grid gap-1"><span class="font-semibold">Name</span><input name="name" required maxlength="80" value={v(o?.name)} placeholder="TrutiAI Tab Saver" class={field} /></label>
+        </div>
+        <label class="grid gap-1"><span class="font-semibold">Web address <span class="font-normal text-muted">(trutiai.in/products/…; leave empty to make it from the name)</span></span><input name="slug" maxlength="60" value={v(o?.slug)} placeholder="tab-saver" class={field} /></label>
+        <label class="grid gap-1"><span class="font-semibold">Tagline <span class="font-normal text-muted">(one line under the name)</span></span><input name="tagline" maxlength="140" value={v(o?.tagline)} placeholder="Save and restore your browser tabs in one click" class={field} /></label>
+        <label class="grid gap-1"><span class="font-semibold">Card text <span class="font-normal text-muted">(shown on the Products page)</span></span><textarea name="summary" rows="2" maxlength="300" class={field}>{v(o?.summary)}</textarea></label>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <label class="grid gap-1"><span class="font-semibold">Badge</span><input name="badge" maxlength="30" value={v(o?.badge)} placeholder="Live, Beta, Free…" class={field} /></label>
+          <label class="grid gap-1"><span class="font-semibold">Price</span><input name="price" maxlength="60" value={v(o?.price)} placeholder="Free / From ₹15,000" class={field} /></label>
+          <label class="grid gap-1"><span class="font-semibold">Order <span class="font-normal text-muted">(lower first)</span></span><input name="sort" type="number" min="0" max="9999" value={o?.sort ?? 100} class={field} /></label>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-[14rem_1fr]">
+          <label class="grid gap-1"><span class="font-semibold">Main button text</span><input name="ctaLabel" maxlength="40" value={v(o?.ctaLabel)} placeholder={kind === 'service' ? 'Get in touch' : 'Add to Chrome'} class={field} /></label>
+          <label class="grid gap-1"><span class="font-semibold">Main button link</span><input name="ctaUrl" maxlength="500" value={v(o?.ctaUrl)} placeholder={kind === 'service' ? '/contact/' : 'https://chromewebstore.google.com/…'} class={field} /></label>
+        </div>
+      </section>
+
+      <section class="grid gap-3 rounded-xl border border-line bg-surface p-4">
+        <h2 class="font-semibold">Images</h2>
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="grid gap-2"><span class="text-xs text-muted">Icon (square)</span>
+            <span id="icon-preview">{o?.icon ? <img src={o.icon} alt="" class="h-16 w-16 rounded-xl object-cover" /> : <span class="flex h-16 w-16 items-center justify-center rounded-xl bg-tint text-xs text-muted">None</span>}</span>
+            <input type="hidden" name="icon" value={v(o?.icon)} />
+            <span class="flex gap-2"><label class="cursor-pointer underline">Upload<input type="file" accept="image/*" class="sr-only" data-image="icon" /></label><button type="button" class="text-red-700 underline" data-clear="icon">Remove</button></span>
+          </div>
+          <div class="grid gap-2"><span class="text-xs text-muted">Cover (1200 × 630)</span>
+            <span id="cover-preview">{o?.cover ? <img src={o.cover} alt="" class="h-16 w-32 rounded object-cover" /> : <span class="flex h-16 w-32 items-center justify-center rounded bg-tint text-xs text-muted">None</span>}</span>
+            <input type="hidden" name="cover" value={v(o?.cover)} />
+            <span class="flex gap-2"><label class="cursor-pointer underline">Upload<input type="file" accept="image/*" class="sr-only" data-image="cover" /></label><button type="button" class="text-red-700 underline" data-clear="cover">Remove</button></span>
+          </div>
+        </div>
+        <div class="grid gap-2"><span class="text-xs text-muted">Screenshots (up to 12)</span>
+          <div id="gallery" class="flex flex-wrap gap-2"></div>
+          <label class="cursor-pointer justify-self-start rounded border border-line px-3 py-1.5 font-semibold hover:border-accent">+ Add screenshots<input type="file" accept="image/*" multiple class="sr-only" data-image="gallery" /></label>
+        </div>
+        <span id="img-msg" class="text-xs text-muted"></span>
+      </section>
+
+      <section class="grid gap-3 rounded-xl border border-line bg-surface p-4">
+        <h2 class="font-semibold">Links <span class="font-normal text-muted">(Chrome Web Store, website, GitHub, Play Store…)</span></h2>
+        <div id="links" class="grid gap-2"></div>
+        <button type="button" id="add-link" class="justify-self-start text-sm font-semibold text-accent">+ Add link</button>
+      </section>
+
+      <section class="grid gap-3 rounded-xl border border-line bg-surface p-4">
+        <h2 class="font-semibold">Downloads hosted on TrutiAI <span class="font-normal text-muted">({Object.keys(FILE_TYPES).join(', ')}; up to {FILE_MAX_BYTES / 1e6} MB each, 5 files)</span></h2>
+        <div id="files" class="grid gap-2"></div>
+        <label class="cursor-pointer justify-self-start rounded border border-line px-3 py-1.5 font-semibold hover:border-accent">+ Upload a file<input type="file" accept={accept} class="sr-only" id="file-input" /></label>
+        <span id="file-msg" class="text-xs text-muted"></span>
+      </section>
+
+      <section class="grid gap-2 rounded-xl border border-line bg-surface p-4">
+        <h2 class="font-semibold">Page description</h2>
+        <p class="text-xs text-muted">Simple Markdown: <code>## Heading</code>, <code>- list item</code>, <code>1. step</code>, <code>**bold**</code>, <code>[link text](https://…)</code>, <code>`code`</code>, three backticks for code blocks, <code>&gt; note</code>. Screenshots go in the gallery above.</p>
+        <textarea name="body" rows="16" maxlength="20000" class={`${field} font-mono text-xs`} placeholder={'## What it does\n- Saves all open tabs\n- Restores them later\n\n## How to install\n1. Download the zip below\n2. Open chrome://extensions and turn on Developer mode\n3. Click "Load unpacked" and choose the unzipped folder'}>{v(o?.body)}</textarea>
+      </section>
+
+      <label class="flex items-center gap-2"><input type="checkbox" name="published" checked={o?.published ?? false} /> Publish (show it on the Products page)</label>
+      <div class="flex flex-wrap gap-3"><button class="rounded bg-accent px-5 py-2 font-semibold text-white">{isNew ? 'Save' : 'Save changes'}</button>{o && <a href={productPath(o.slug)} target="_blank" class="rounded border border-line px-4 py-2">Preview page</a>}</div>
+    </form>
+  </div>
+
+  <script is:inline define:vars={{ initial }}>
+    const state = JSON.parse(JSON.stringify(initial));
+    const f = document.getElementById('f');
+    const flash = document.getElementById('flash');
+    const say = (t, ok = true) => { flash.textContent = t; flash.className = 'mt-3 min-h-5 text-sm ' + (ok ? 'text-accent' : 'text-red-700'); };
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const mb = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB');
+
+    function renderGallery() {
+      document.getElementById('gallery').innerHTML = state.gallery.map((g, i) => `<span class="relative"><img src="${esc(g)}" alt="" class="h-20 w-32 rounded border border-line object-cover"><button type="button" data-g="${i}" class="absolute right-1 top-1 rounded bg-surface px-1 text-xs text-red-700" aria-label="Remove screenshot">×</button></span>`).join('');
+    }
+    function renderLinks() {
+      document.getElementById('links').innerHTML = state.links.map((l, i) => `<div class="grid grid-cols-[10rem_1fr_auto] gap-2"><input data-l="${i}" data-k="label" value="${esc(l.label)}" placeholder="Chrome Web Store" maxlength="40" class="rounded border border-line bg-page px-2 py-1.5"><input data-l="${i}" data-k="url" value="${esc(l.url)}" placeholder="https://…" maxlength="500" class="rounded border border-line bg-page px-2 py-1.5"><button type="button" data-rl="${i}" class="px-2 text-red-700" aria-label="Remove link">×</button></div>`).join('');
+    }
+    function renderFiles() {
+      document.getElementById('files').innerHTML = state.files.map((x, i) => `<div class="grid grid-cols-[1fr_12rem_auto] items-center gap-2"><span class="truncate">${esc(x.name)} <span class="text-xs text-muted">(${mb(x.size)})</span></span><input data-f="${i}" value="${esc(x.label)}" placeholder="Button text, e.g. Download v1.2" maxlength="60" class="rounded border border-line bg-page px-2 py-1.5"><button type="button" data-rf="${i}" class="px-2 text-red-700" aria-label="Remove file">×</button></div>`).join('') || '<p class="text-xs text-muted">No files yet.</p>';
+    }
+    renderGallery(); renderLinks(); renderFiles();
+
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t.dataset.g !== undefined) { state.gallery.splice(Number(t.dataset.g), 1); renderGallery(); }
+      if (t.dataset.rl !== undefined) { state.links.splice(Number(t.dataset.rl), 1); renderLinks(); }
+      if (t.dataset.rf !== undefined) { if (confirm('Remove this download? The file is deleted when you save.')) { state.files.splice(Number(t.dataset.rf), 1); renderFiles(); } }
+      if (t.dataset.clear) { f.querySelector(`[name=${t.dataset.clear}]`).value = ''; document.getElementById(`${t.dataset.clear}-preview`).innerHTML = '<span class="flex h-16 w-16 items-center justify-center rounded bg-tint text-xs text-muted">None</span>'; }
+    });
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.dataset.l !== undefined) state.links[Number(t.dataset.l)][t.dataset.k] = t.value;
+      if (t.dataset.f !== undefined) state.files[Number(t.dataset.f)].label = t.value;
+    });
+    document.getElementById('add-link').addEventListener('click', () => { if (state.links.length >= 8) return; state.links.push({ label: '', url: '' }); renderLinks(); });
+
+    // Images: resize in the browser, then upload like article images.
+    async function upload(file, mode) {
+      const bmp = await createImageBitmap(file);
+      let W, H, sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
+      if (mode === 'icon') { const s = Math.min(bmp.width, bmp.height); sx = (bmp.width - s) / 2; sy = (bmp.height - s) / 2; sw = sh = s; W = H = 256; }
+      else if (mode === 'cover') { W = 1200; H = 630; const r = Math.max(W / bmp.width, H / bmp.height); sw = W / r; sh = H / r; sx = (bmp.width - sw) / 2; sy = (bmp.height - sh) / 2; }
+      else { const scale = Math.min(1, 1600 / bmp.width); W = Math.round(bmp.width * scale); H = Math.round(bmp.height * scale); }
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, W, H);
+      const blob = await new Promise((res) => c.toBlob(res, 'image/webp', 0.85));
+      const r = await fetch(`/api/media?kind=${mode === 'cover' ? 'cover' : 'body'}`, { method: 'POST', headers: { 'content-type': blob.type }, body: blob });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Upload failed.');
+      return d.url;
+    }
+    document.querySelectorAll('[data-image]').forEach((inp) => inp.addEventListener('change', async () => {
+      const mode = inp.dataset.image;
+      const msg = document.getElementById('img-msg');
+      const files = [...inp.files];
+      inp.value = '';
+      for (const file of files) {
+        try {
+          msg.textContent = 'Uploading…';
+          const url = await upload(file, mode);
+          if (mode === 'gallery') { if (state.gallery.length < 12) state.gallery.push(url); renderGallery(); }
+          else { f.querySelector(`[name=${mode}]`).value = url; document.getElementById(`${mode}-preview`).innerHTML = `<img src="${url}" alt="" class="${mode === 'icon' ? 'h-16 w-16 rounded-xl' : 'h-16 w-32 rounded'} object-cover">`; }
+          msg.textContent = 'Uploaded. Save to keep it.';
+        } catch (err) { msg.textContent = err.message || 'That image could not be used.'; }
+      }
+    }));
+
+    // Downloads: sent as-is, streamed into storage.
+    document.getElementById('file-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      const msg = document.getElementById('file-msg');
+      if (!file) return;
+      if (state.files.length >= 5) { msg.textContent = 'Up to 5 files.'; return; }
+      msg.textContent = `Uploading ${file.name}…`;
+      const r = await fetch(`/api/admin/product-file?name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { msg.textContent = d.error || 'Upload failed.'; return; }
+      state.files.push({ label: `Download ${d.name}`, key: d.key, name: d.name, size: d.size, type: d.type });
+      renderFiles();
+      msg.textContent = 'Uploaded. Save to add it to the page.';
+    });
+
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(f);
+      const o = Object.fromEntries([...fd.entries()].filter(([k]) => k !== 'published'));
+      o.published = fd.get('published') === 'on';
+      o.sort = Number(o.sort || 100);
+      o.gallery = state.gallery;
+      o.links = state.links.filter((l) => l.label.trim() || l.url.trim());
+      o.files = state.files;
+      if (f.dataset.id) o.id = Number(f.dataset.id);
+      const r = await fetch('/api/admin/products', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'save', offering: o }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { say(d.error || 'Could not save.', false); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      say(d.message);
+      if (!f.dataset.id) setTimeout(() => { location.href = `/admin/products/${d.id}/`; }, 600);
+      else setTimeout(() => location.reload(), 600);
+    });
+  </script>
+</BaseLayout>

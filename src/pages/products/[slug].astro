@@ -1,0 +1,73 @@
+---
+/**
+ * /products/<slug>/ : the page for one product or service (D-053): cover, description (simple Markdown), images,
+ * links (store, website, GitHub), downloads hosted on the site, and a call to action. Visible when the Products page
+ * is on and the item is published; the admin can preview hidden items.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSettingBool } from '../../lib/db/settings';
+import { fileUrl, getBySlug } from '../../lib/offerings';
+import { breadcrumbJsonLd } from '../../lib/seo';
+import { renderSimpleMarkdown } from '../../lib/simple-md';
+
+export const prerender = false;
+
+const o = await getBySlug(Astro.params.slug ?? '');
+let allowed = !!o && o.published && (await getSettingBool('products_page_open'));
+let preview = false;
+if (o && !allowed) {
+  const { auth, hasRole } = await import('../../lib/auth');
+  const s = await auth().api.getSession({ headers: Astro.request.headers });
+  if (s?.user && hasRole(s.user, 'admin')) { allowed = true; preview = true; Astro.response.headers.set('cache-control', 'private, no-store'); }
+}
+if (!o || !allowed) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+const siteUrl = (Astro.site ?? new URL('https://trutiai.in/')).href;
+const url = new URL(Astro.url.pathname, siteUrl).href;
+const mb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
+const jsonLd = [
+  breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Products', url: `${siteUrl}products/` }, { name: o.name, url }]),
+  o.kind === 'product'
+    ? { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: o.name, description: o.tagline || o.summary || o.name, url, applicationCategory: 'UtilitiesApplication', ...(o.cover || o.icon ? { image: new URL((o.cover || o.icon)!, siteUrl).href } : {}), publisher: { '@type': 'Organization', name: 'TrutiAI', url: siteUrl } }
+    : { '@context': 'https://schema.org', '@type': 'Service', name: o.name, description: o.tagline || o.summary || o.name, url, provider: { '@type': 'Organization', name: 'TrutiAI', url: siteUrl } },
+];
+---
+
+<BaseLayout title={o.name} description={(o.tagline || o.summary || `${o.name} by TrutiAI`).slice(0, 155)} image={o.cover ?? o.icon ?? undefined} noindex={preview} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-3xl font-sans">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted"><a href="/products/" class="hover:text-accent">Products</a> <span aria-hidden="true">/</span> <span class="text-ink">{o.name}</span></nav>
+    {preview && <p class="mt-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Preview: {o.published ? 'the Products page is switched off' : 'this item is hidden'}, so visitors cannot see this page yet.</p>}
+
+    <header class="mt-5 flex items-start gap-5">
+      {o.icon && <img src={o.icon} alt="" width="80" height="80" class="h-20 w-20 shrink-0 rounded-2xl object-cover" />}
+      <div class="min-w-0">
+        <p class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-accent">{o.kind === 'product' ? 'Product' : 'Service'}{o.badge && <span class="rounded-full bg-tint px-2 py-0.5 normal-case tracking-normal text-accent-strong">{o.badge}</span>}</p>
+        <h1 class="mt-1 text-3xl font-bold leading-tight tracking-tight md:text-4xl">{o.name}</h1>
+        {o.tagline && <p class="mt-2 font-serif text-xl text-muted">{o.tagline}</p>}
+        {o.price && <p class="mt-2 font-semibold text-accent-strong">{o.price}</p>}
+      </div>
+    </header>
+
+    {(o.ctaUrl || o.files.length > 0 || o.links.length > 0) && (
+      <div class="mt-6 flex flex-wrap gap-3" data-testid="actions">
+        {o.ctaUrl && <a href={o.ctaUrl} target={o.ctaUrl.startsWith('https://') ? '_blank' : undefined} rel="noopener" class="rounded-full bg-accent px-6 py-2.5 font-semibold text-white hover:bg-accent-strong">{o.ctaLabel || (o.kind === 'service' ? 'Get in touch' : 'Open')}</a>}
+        {o.files.map((f) => <a href={fileUrl(f)} download={f.name} class="rounded-full border border-accent px-5 py-2.5 font-semibold text-accent hover:bg-tint" data-testid="download">↓ {f.label || f.name} <span class="text-xs font-normal text-muted">({mb(f.size)})</span></a>)}
+        {o.links.map((l) => <a href={l.url} target={l.url.startsWith('https://') ? '_blank' : undefined} rel="noopener" class="rounded-full border border-line px-5 py-2.5 font-semibold text-ink hover:border-accent">{l.label} ↗</a>)}
+      </div>
+    )}
+
+    {o.cover && <img src={o.cover} alt={`${o.name} screenshot`} width="1200" height="630" class="mt-8 w-full rounded-2xl border border-line" />}
+
+    {o.body && <div class="prose prose-article mt-8 max-w-none" set:html={renderSimpleMarkdown(o.body)} data-testid="body" />}
+
+    {o.gallery.length > 0 && (
+      <section class="mt-10" aria-labelledby="gallery-title">
+        <h2 id="gallery-title" class="text-xl font-bold">Screenshots</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2" data-testid="gallery">
+          {o.gallery.map((g, i) => <a href={g} target="_blank" rel="noopener"><img src={g} alt={`${o.name} screenshot ${i + 1}`} loading="lazy" class="w-full rounded-xl border border-line" /></a>)}
+        </div>
+      </section>
+    )}
+
+    <p class="mt-12 rounded-2xl bg-tint p-5 text-sm">Questions about {o.name}? <a href="/contact/" class="font-semibold text-accent underline">Contact us</a>. <a href="/products/" class="ml-2 text-muted underline">← All products and services</a></p>
+  </article>
+</BaseLayout>

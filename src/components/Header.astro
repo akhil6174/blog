@@ -30,6 +30,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
           {item.label}
         </a>
       ))}
+      <a href="/products/" hidden data-products-link aria-current={isActive('/products/') ? 'page' : undefined} class:list={['rounded-md px-2.5 py-1.5 transition hover:bg-tint hover:text-ink', isActive('/products/') ? 'font-semibold text-ink' : 'text-muted']}>Products</a>
     </nav>
 
     <div class="ml-auto flex items-center gap-2 font-sans text-sm">
@@ -58,9 +59,27 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     </form>
     <nav aria-label="Primary (mobile)" class="mt-3 flex flex-wrap gap-1 text-sm lg:hidden">
       {nav.map((item) => <a href={item.href} class="rounded-full border border-line px-3 py-1 text-muted hover:text-ink">{item.label}</a>)}
+      <a href="/products/" hidden data-products-link class="rounded-full border border-line px-3 py-1 text-muted hover:text-ink">Products</a>
     </nav>
   </div>
 </header>
+
+<script is:inline>
+  // Products link (header and footer): shown only while the admin has the Products page switched on.
+  // Checked once per visit (/api/site is edge-cached), so it costs almost nothing.
+  (() => {
+    const reveal = () => document.querySelectorAll('[data-products-link]').forEach((a) => a.removeAttribute('hidden'));
+    const show = () => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', reveal) : reveal());
+    let v = null;
+    try { v = sessionStorage.getItem('trutiai-site'); } catch {}
+    if (v) { if (JSON.parse(v).products) show(); return; }
+    fetch('/api/site').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d) return;
+      try { sessionStorage.setItem('trutiai-site', JSON.stringify(d)); } catch {}
+      if (d.products) show();
+    }).catch(() => {});
+  })();
+</script>
 
 <script is:inline>
   (() => {
@@ -171,6 +190,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
         item('/admin/articles/', 'All articles');
         item('/admin/usage/', 'Tool usage');
         item('/admin/students/', 'Students by college');
+        item('/admin/products/', 'Products and services');
         item('/admin/people/', 'People page');
         item('/admin/messages/', 'Messages');
         item('/admin/events/', 'Events');

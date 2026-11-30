@@ -5,9 +5,9 @@
 export const SITE = {
   name: 'TrutiAI',
   domain: 'trutiai.in',
-  tagline: 'Practical writing on software, tools and the craft of building things.',
+  tagline: 'AI services, software and practical technology for students and organisations.',
   description:
-    'TrutiAI is a tech blog with hands-on tutorials, tool comparisons and explainers, written by developers for developers.',
+    'TrutiAI builds AI tools and software, helps organisations put AI and technology to work, offers free tools for students, and publishes practical articles by people who build things.',
   /** Main public address, shown everywhere on the site. */
   contactEmail: 'akhilendrad@trutiai.in',
   /** Second public address, shown next to the main one on Contact, About, Privacy and the footer. */

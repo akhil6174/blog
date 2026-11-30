@@ -5,6 +5,15 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-11-30 · Products and services pages; AI and technology positioning; no founder name on About and footer (D-053)
+
+- **Positioning:** the homepage hero, site tagline and description present TrutiAI as AI services and software for organisations, products and free student tools, and a technology publication ("Work with us", "Free student tools", "Read articles"). No client names.
+- **About** rewritten without the founder's name: what we do (AI services and technology solutions, products and free tools, the publication), how we work, how we are funded, contact. **Footer:** "Made in India" instead of the owner line. Privacy policy and terms still name the operator.
+- **Products page** `/products/`: Products (live, usable) and Services side by side; each item has its own page `/products/<address>/` with icon, cover, tagline, badge, price, main button, links, description in simple Markdown, screenshots, and **downloads hosted on the site** (zip, pdf, crx, xpi, vsix, apk; up to 20 MB, streamed into KV and served at `/files/<key>/<name>`). SoftwareApplication/Service structured data.
+- **Admin** `/admin/products` (dashboard button and account menu): turn the page on or off; add, edit, publish/hide and delete products and services; preview hidden pages while signed in. Deleting an item or removing a download deletes the stored file.
+- The **Products link** in the header and footer appears only while the page is on (checked once per visit through `/api/site`, edge-cached). The page and items are in `sitemap-community.xml` only while on.
+- Migration `0015_offerings`. Tests: `tests/simple-md.test.ts` (4), `tests/e2e/products.e2e.mjs` (30).
+
 ### 2026-11-28 · Fix: an ambassador's profile college follows their role (D-052)
 
 - Assigning an ambassador by email now always sets their profile college to that college (before, an existing college was kept, so someone moved to another college still showed the old one, locked).

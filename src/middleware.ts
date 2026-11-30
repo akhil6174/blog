@@ -9,7 +9,7 @@
 import { defineMiddleware } from 'astro:middleware';
 
 const PROTECTED = /^\/(write|admin|me|api\/(posts|comments|raise|report|upload|media|ai|editorial|admin|me|bookmarks|notifications))(\/|$|\?)/;
-const CACHEABLE = /^\/(topics\/$|people\/$|events\/(\d+\/)?$|community(\/|$)|p\/|writer\/|top(\/|$)|articles(\/|$)|api\/search$|sitemap-community\.xml$)/;
+const CACHEABLE = /^\/(products\/([a-z0-9-]+\/)?$|api\/site$|topics\/$|people\/$|events\/(\d+\/)?$|community(\/|$)|p\/|writer\/|top(\/|$)|articles(\/|$)|api\/search$|sitemap-community\.xml$)/;
 
 export const onRequest = defineMiddleware(async (context, next) => {
   if (context.isPrerendered) return next();

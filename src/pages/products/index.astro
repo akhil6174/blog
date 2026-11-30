@@ -1,0 +1,68 @@
+---
+/**
+ * /products/ : TrutiAI's products (things people can use now) and services (work for organisations) (D-053).
+ * Managed on /admin/products; returns 404 while the setting products_page_open is false. On-demand, edge-cached,
+ * purged on every change.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSettingBool } from '../../lib/db/settings';
+import { productPath, publicOfferings } from '../../lib/offerings';
+import { breadcrumbJsonLd } from '../../lib/seo';
+import { SITE } from '../../lib/site';
+
+export const prerender = false;
+
+if (!(await getSettingBool('products_page_open'))) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+const { products, services } = await publicOfferings();
+const siteUrl = (Astro.site ?? new URL('https://trutiai.in/')).href;
+---
+
+<BaseLayout title="Products and services" description={`${SITE.name} products you can use today and AI and software services for organisations.`} jsonLd={[breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Products', url: `${siteUrl}products/` }])]}>
+  <header class="max-w-3xl font-sans">
+    <p class="text-sm font-semibold uppercase tracking-wide text-accent">Products and services</p>
+    <h1 class="mt-2 text-3xl font-bold leading-tight tracking-tight md:text-4xl">Things we build, and work we do for you</h1>
+    <p class="mt-3 font-serif text-lg text-muted">Use our products today, or work with us on AI and software for your organisation.</p>
+  </header>
+
+  <div class="mt-10 grid gap-10 font-sans lg:grid-cols-2">
+    <section aria-labelledby="products-title">
+      <h2 id="products-title" class="text-2xl font-bold">Products</h2>
+      <p class="mt-1 text-sm text-muted">Live and ready to use.</p>
+      {products.length === 0 ? <p class="mt-5 rounded-2xl border border-dashed border-line p-6 text-muted">Our first products are on their way.</p> : (
+        <ul class="mt-5 grid gap-4" data-testid="products">
+          {products.map((p) => (
+            <li>
+              <a href={productPath(p.slug)} class="group flex gap-4 rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
+                {p.icon ? <img src={p.icon} alt="" width="56" height="56" class="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-tint text-xl font-bold text-accent" aria-hidden="true">{p.name[0]}</span>}
+                <span class="min-w-0">
+                  <span class="flex flex-wrap items-center gap-2"><span class="font-semibold text-ink group-hover:text-accent">{p.name}</span>{p.badge && <span class="rounded-full bg-tint px-2 py-0.5 text-xs font-semibold text-accent-strong">{p.badge}</span>}</span>
+                  {p.tagline && <span class="mt-1 block text-sm text-ink">{p.tagline}</span>}
+                  {p.summary && <span class="mt-1 block text-sm text-muted">{p.summary}</span>}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section aria-labelledby="services-title">
+      <h2 id="services-title" class="text-2xl font-bold">Services</h2>
+      <p class="mt-1 text-sm text-muted">AI and software work for schools, businesses and organisations.</p>
+      {services.length === 0 ? <p class="mt-5 rounded-2xl border border-dashed border-line p-6 text-muted">Tell us what you need: <a href="/contact/" class="underline">contact us</a>.</p> : (
+        <ul class="mt-5 grid gap-4" data-testid="services">
+          {services.map((s) => (
+            <li>
+              <a href={productPath(s.slug)} class="group block rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
+                <span class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold text-ink group-hover:text-accent">{s.name}</span>{s.price && <span class="text-sm font-semibold text-accent-strong">{s.price}</span>}</span>
+                {s.tagline && <span class="mt-1 block text-sm text-ink">{s.tagline}</span>}
+                {s.summary && <span class="mt-1 block text-sm text-muted">{s.summary}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="mt-6 rounded-2xl bg-tint p-5 text-sm">Have something else in mind? <a href="/contact/" class="font-semibold text-accent underline">Tell us about it</a> and we will reply within two working days.</p>
+    </section>
+  </div>
+</BaseLayout>

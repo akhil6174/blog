@@ -1,80 +1,65 @@
 ---
 /**
- * /about/ : who runs TrutiAI, what it publishes, how articles are checked, the free student tools, how the site is
- * funded and how to reach us. Written to answer the questions readers and ad reviewers ask about a site.
+ * /about/ : what TrutiAI is (AI services and technology solutions for organisations, products and free student tools,
+ * and a technology publication), how it works, how it is funded and how to reach us. No founder name (owner request).
  */
-import { getEntry } from 'astro:content';
-import { Image } from 'astro:assets';
 import PageLayout from '../layouts/PageLayout.astro';
 import { SITE } from '../lib/site';
-
-const author = await getEntry('authors', 'akhil');
-if (!author) throw new Error('Author "akhil" missing');
-const a = author.data;
 ---
 
 <PageLayout
   title={`About ${SITE.name}`}
-  description={`${SITE.name} is an independent technology publication from India, founded by ${a.name}: articles from people who build things, and free tools for students.`}
-  intro="An independent technology publication from India: articles written by people who build things, and free tools for students."
+  description={`${SITE.name} is an independent technology venture from India: AI services and software for organisations, products and free tools for students, and practical writing on technology.`}
+  intro="An independent technology venture from India. We build AI-powered software, help organisations put technology to work, and share what we learn."
   updated={SITE.legalUpdated}
 >
-  <h2>What {SITE.name} is</h2>
+  <h2>What we do</h2>
+
+  <h3>AI services and technology solutions</h3>
   <p>
-    {SITE.name} is an independent website about technology. It publishes articles written by developers, engineers and
-    students about what they have built, learned and tested, and it offers free tools that help students with their
-    studies and careers. Articles can be about any area of technology, from writing code to the ideas behind it, as
-    long as they are original, accurate and useful to the reader.
+    We help schools, businesses and other organisations use AI and software in practical ways. That includes AI
+    assistants and chatbots trained on an organisation's own information, automating repetitive work, websites and web
+    applications, management software for schools and small businesses, and connecting AI to the tools a team already
+    uses. Every project starts with understanding the problem, and we recommend the simplest solution that works and that
+    the organisation can afford to run.
+  </p>
+  <p>Planning something? <a href="/contact/">Tell us about it</a>.</p>
+
+  <h3>Products and free tools</h3>
+  <p>
+    We build products people can use straight away. Our <a href="/students/">free student tools</a> include a resume
+    builder, a portfolio website builder, a DSA practice sheet with progress tracking, and attendance, SGPA/CGPA and
+    CGPA-to-percentage calculators. They need no sign-up, and what you type stays on your device unless you choose to
+    save it to your account.
   </p>
 
-  <h2>Who runs it</h2>
-  <div class="not-prose my-6 flex items-start gap-5 rounded-lg border border-line bg-surface p-5 font-sans">
-    <Image src={a.avatar} alt={a.avatarAlt} width={200} height={200} class="h-24 w-24 shrink-0 rounded-full object-cover" />
-    <div>
-      <p class="text-lg font-bold">{a.name}</p>
-      <p class="text-sm text-muted">{a.role}</p>
-      <p class="mt-2 font-serif text-base leading-relaxed">{a.bio}</p>
-    </div>
-  </div>
+  <h3>A technology publication</h3>
   <p>
-    {SITE.name} is owned and operated by {a.name} in India. {a.name} decides what the site publishes, sets its
-    editorial rules and answers for its content. Writers publish under their own names, on their own writer pages.
+    {SITE.name} publishes articles by developers, engineers and students about what they have built, learned and tested.
+    Articles can be about any area of technology, as long as they are original, accurate and useful. Anyone can sign in
+    and write, and students can join as <a href="/students/campus-ambassadors/">Campus Ambassadors</a> or apply for
+    internships.
   </p>
 
-  <h2>How articles are checked</h2>
-  <ol>
-    <li><strong>Before publishing:</strong> every article goes through automatic checks for length, links, harmful content, copied text and quality. Articles that need a closer look are read by an editor before they go live, and an editor can decline any article.</li>
-    <li><strong>Evidence:</strong> writers say what they ran or measured themselves and link the sources for everything else. Articles that are mainly copied, machine-written without real work by the author, or misleading are declined.</li>
-    <li><strong>After publishing:</strong> readers can report an article; reported articles are reviewed and can be hidden or removed. Mistakes are corrected in place and the article shows an "Updated" date.</li>
-  </ol>
-  <p>The full rules are in the <a href="/editorial-policy/">editorial policy</a> and the <a href="/community-guidelines/">community guidelines</a>.</p>
+  <h2>How we work</h2>
+  <ul>
+    <li><strong>Practical first.</strong> We build things that solve a real problem and are simple to use and to run.</li>
+    <li><strong>Privacy by design.</strong> We collect only what a service needs and keep data with the organisation that owns it. See the <a href="/privacy/">privacy policy</a>.</li>
+    <li><strong>Honest about AI.</strong> We say where AI is used, keep a person responsible for the result, and do not promise what it cannot do.</li>
+    <li><strong>Checked before publishing.</strong> Every article passes automatic checks for length, links, harmful content, copied text and quality; articles that need a closer look are read by an editor first. Mistakes are corrected in place with an "Updated" date. Details are in the <a href="/editorial-policy/">editorial policy</a> and <a href="/community-guidelines/">community guidelines</a>.</li>
+  </ul>
 
-  <h2>Free tools for students</h2>
+  <h2>How we are funded</h2>
   <p>
-    The <a href="/students/">student section</a> has free tools that run in your browser: a resume builder, a portfolio
-    website builder, a DSA practice sheet with progress tracking, and attendance, SGPA/CGPA and CGPA-to-percentage
-    calculators. They need no sign-up, and what you type stays on your device unless you choose to save it to your
-    account.
-  </p>
-
-  <h2>Students and writers</h2>
-  <p>
-    Anyone can sign in with Google and write. Students can also join as <a href="/students/campus-ambassadors/">Campus
-    Ambassadors</a> for their college or apply for internships. Their work is checked by the same rules as every other
-    article.
-  </p>
-
-  <h2>How the site is funded</h2>
-  <p>
-    {SITE.name} is funded by its owner and, in future, by advertising served by Google AdSense. Advertisers have no say
-    over what we publish. Sponsored content, if we ever publish any, will be clearly labelled. See the
-    <a href="/disclaimer/">disclaimer</a> and the <a href="/privacy/">privacy policy</a>.
+    {SITE.name} is independently funded. As it grows, it will also earn from its services and from advertising served
+    by Google AdSense. Advertisers and clients will have no say over what the publication writes. Sponsored content, if any, will be clearly labelled. See the
+    <a href="/disclaimer/">disclaimer</a>.
   </p>
 
   <h2>Contact</h2>
   <p>
-    Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> or <a href={`mailto:${SITE.altEmail}`}>{SITE.altEmail}</a>,
-    or use the <a href="/contact/">contact form</a>. We reply within two working days. To report a mistake, a copyright
-    problem or an article that breaks our rules, use the same addresses; see the <a href="/terms/">terms of use</a>.
+    For projects, partnerships or questions, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> or
+    <a href={`mailto:${SITE.altEmail}`}>{SITE.altEmail}</a>, or use the <a href="/contact/">contact form</a>. We reply
+    within two working days. {SITE.name} is based in India.
   </p>
 </PageLayout>

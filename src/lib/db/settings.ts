@@ -36,7 +36,8 @@ export const SETTING_DEFAULTS = {
   internship_articles: '3',
   // Public /people/ page (src/lib/people.ts): off until the owner turns it on.
   people_page_open: 'false',
-  people_auto_ambassadors: 'true', // also list ambassadors assigned on /admin/ambassadors/
+  people_auto_ambassadors: 'true',
+  products_page_open: 'false', // public /products/ page (products and services); off until the owner turns it on // also list ambassadors assigned on /admin/ambassadors/
 } as const;
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;
@@ -106,4 +107,5 @@ export const SETTING_HELP: Record<SettingKey, string> = {
   internship_articles: 'Published articles an intern needs (with their internship code) before the certificate is due. /admin/internships highlights them.',
   people_page_open: 'true = the public /people/ page (interns and campus ambassadors) is visible. false = it returns 404. Manage it on /admin/people.',
   people_auto_ambassadors: 'true = /people/ also lists ambassadors assigned on /admin/ambassadors (besides profiles added on /admin/people).',
+  products_page_open: 'true = the public /products/ page and the Products link in the header and footer are shown. false = the page returns 404. Manage it on /admin/products.',
 };
