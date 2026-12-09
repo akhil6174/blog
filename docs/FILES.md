@@ -269,6 +269,7 @@ Every file in the repository (generated folders excluded) with what it does. Upd
 | `src/pages/admin/products/index.astro`, `src/pages/admin/products/[id].astro` | Admin: products page switch, list, editor |
 | `src/pages/api/admin/products.ts`, `src/pages/api/admin/product-file.ts` | Admin actions and download upload |
 | `drizzle/0015_offerings.sql` | Migration: `offerings` |
+| `drizzle/0016_seed_products.sql` | One-time content: RouteAlike, four services, Products page on |
 | `tests/simple-md.test.ts`, `tests/e2e/products.e2e.mjs` | Products tests |
 | `src/pages/admin/students.astro` | Admin: signed-up students grouped by college, with lists |
 | `tests/e2e/ambassador-college.e2e.mjs` | Ambassador profile college follows the role |

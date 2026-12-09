@@ -5,6 +5,11 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-10 · Products page live: RouteAlike and four services
+
+- `/products/` layout: Products first (cards with the main button and "Learn more"), then **Services** below as cards.
+- Migration `0016_seed_products` adds the **RouteAlike** product (routealike.in: cab sharing with verified classmates, free, 107+ colleges) and four services (**Hospital automation**, **Restaurant automation**, **AI enablement**, **AI automation for production**), each with its own page, and switches the Products page on. Items already present with the same address are left unchanged; everything stays editable on `/admin/products`.
+
 ### 2026-11-30 · Products and services pages; AI and technology positioning; no founder name on About and footer (D-053)
 
 - **Positioning:** the homepage hero, site tagline and description present TrutiAI as AI services and software for organisations, products and free student tools, and a technology publication ("Work with us", "Free student tools", "Read articles"). No client names.
