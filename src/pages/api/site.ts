@@ -8,4 +8,4 @@ import { getSettingBool } from '../../lib/db/settings';
 export const prerender = false;
 
 export const GET: APIRoute = async () =>
-  Response.json({ products: await getSettingBool('products_page_open') }, { headers: { 'cache-control': 'public, max-age=300', 'x-robots-tag': 'noindex' } });
+  Response.json({ products: await getSettingBool('products_page_open') }, { headers: { 'cache-control': 'public, max-age=60', 'x-robots-tag': 'noindex' } });

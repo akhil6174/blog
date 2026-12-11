@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 580" role="img" aria-label="Illustration: documents and emails flowing through an AI pipeline with checks into finished, approved results">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14122a"/><stop offset="1" stop-color="#2a2458"/></linearGradient>
+    <linearGradient id="stage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b6cc4"/><stop offset="1" stop-color="#574a98"/></linearGradient>
+  </defs>
+  <rect width="1400" height="580" fill="url(#bg2)"/>
+  <g opacity=".18" stroke="#a397e6"><path d="M0 145H1400M0 290H1400M0 435H1400M175 0V580M350 0V580M525 0V580M700 0V580M875 0V580M1050 0V580M1225 0V580"/></g>
+  <!-- inputs -->
+  <g transform="translate(110 150)">
+    <rect width="150" height="96" rx="14" fill="#fff"/><rect x="20" y="22" width="80" height="12" rx="6" fill="#574a98"/><rect x="20" y="48" width="110" height="9" rx="4" fill="#d9d5e8"/><rect x="20" y="68" width="90" height="9" rx="4" fill="#d9d5e8"/>
+  </g>
+  <g transform="translate(110 290)">
+    <rect width="150" height="96" rx="14" fill="#fff"/><path d="M18 22 L75 58 L132 22" fill="none" stroke="#574a98" stroke-width="8" stroke-linejoin="round"/><rect x="18" y="18" width="114" height="62" rx="8" fill="none" stroke="#d9d5e8" stroke-width="3"/>
+  </g>
+  <!-- pipeline -->
+  <g fill="none" stroke="#a397e6" stroke-width="5" stroke-linecap="round">
+    <path d="M270 198 C 330 198, 330 268, 390 268"/><path d="M270 338 C 330 338, 330 290, 390 290"/>
+    <path d="M560 280 H 620"/><path d="M790 280 H 850"/><path d="M1020 280 H 1080"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">
+    <g transform="translate(390 220)"><rect width="170" height="120" rx="20" fill="url(#stage)"/><text x="85" y="56" font-size="18" fill="#fff">READ</text><text x="85" y="82" font-size="13" fill="#ddd7fb" font-weight="400">extract details</text></g>
+    <g transform="translate(620 220)"><rect width="170" height="120" rx="20" fill="url(#stage)"/><text x="85" y="56" font-size="18" fill="#fff">DECIDE</text><text x="85" y="82" font-size="13" fill="#ddd7fb" font-weight="400">sort and route</text></g>
+    <g transform="translate(850 220)"><rect width="170" height="120" rx="20" fill="#e8a33d"/><text x="85" y="56" font-size="18" fill="#2b1a12">CHECK</text><text x="85" y="82" font-size="13" fill="#4a3220" font-weight="400">validate + review</text></g>
+  </g>
+  <!-- output -->
+  <g transform="translate(1080 205)">
+    <rect width="200" height="150" rx="20" fill="#fff"/>
+    <circle cx="100" cy="62" r="34" fill="#15803d"/><path d="M84 62 l11 11 l22 -24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="44" y="112" width="112" height="12" rx="6" fill="#d9d5e8"/>
+  </g>
+  <!-- monitor -->
+  <g transform="translate(620 405)">
+    <rect width="400" height="110" rx="18" fill="#1d1a3a" stroke="#4b4290" stroke-width="2"/>
+    <path d="M24 78 L84 54 L144 66 L204 34 L264 46 L324 24 L376 38" fill="none" stroke="#a397e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="24" y="28" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#ddd7fb">MONITORING</text>
+  </g>
+  <g transform="translate(110 470)"><rect width="330" height="40" rx="20" fill="#a397e6"/><text x="165" y="26" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#14122a">AI AUTOMATION FOR PRODUCTION</text></g>
+</svg>

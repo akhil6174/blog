@@ -15,6 +15,17 @@ const parse = <T>(s: string | null | undefined, fallback: T): T => { try { const
 export const view = (o: Offering): OfferingView => ({ ...o, gallery: parse<string[]>(o.gallery, []), links: parse<Link[]>(o.links, []), files: parse<FileItem[]>(o.files, []) });
 
 export const productPath = (slug: string) => `/products/${slug}/`;
+/** Images that ship with the site (public/images/products/) as well as admin uploads (/media/...). */
+export const SITE_IMAGE = /^\/images\/products\/[a-z0-9-]+\.(webp|png|jpg|svg)$/;
+
+export type Stat = { label: string; value: string };
+/** Counters for /products/ from the setting products_stats; rows without a value are left out. */
+export function parseStats(raw: string | null | undefined): Stat[] {
+  try {
+    const v = JSON.parse(raw ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => x && typeof x.label === 'string' && typeof x.value === 'string').map((x) => ({ label: x.label.slice(0, 60), value: x.value.slice(0, 20) })).slice(0, 6) : [];
+  } catch { return []; }
+}
 export const fileUrl = (f: Pick<FileItem, 'key' | 'name'>) => `/files/${f.key}/${f.name}`;
 export const refreshProducts = (slug?: string) => purgePaths(['/products/', '/api/site', '/sitemap-community.xml', ...(slug ? [productPath(slug)] : [])]).catch(() => {});
 

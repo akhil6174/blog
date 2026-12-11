@@ -5,6 +5,14 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-11 · Products page: images, live demos, counters; Services link in the menu
+
+- **Menu link fixed:** the header remembered "page off" for the whole visit, so people who had visited before the page was switched on saw no link. It now remembers only "on" (10 minutes) and checks again otherwise. The link is labelled **Services**.
+- **Card images:** RouteAlike, restaurant and hospital cards use the owner's screenshots; the two AI services use simple illustrations (no image generator available). Images ship in `public/images/products/`; the admin can replace them on `/admin/products`.
+- **Live demo** buttons on the restaurant and hospital cards and pages.
+- **Counters** under the services (up to 6, count up on scroll), edited on `/admin/products`; empty values are hidden (setting `products_stats`).
+- Migration `0017_product_images` sets the images, demo links and starting counters, only where nothing was set yet.
+
 ### 2026-12-10 · Products page live: RouteAlike and four services
 
 - `/products/` layout: Products first (cards with the main button and "Learn more"), then **Services** below as cards.

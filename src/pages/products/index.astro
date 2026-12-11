@@ -1,12 +1,12 @@
 ---
 /**
  * /products/ : TrutiAI's products (things people can use now) and, below them, services (work for organisations)
- * shown as cards (D-053). Managed on /admin/products; returns 404 while the setting products_page_open is false.
- * On-demand, edge-cached, purged on every change.
+ * as cards with images, then counters the admin edits (D-053). Managed on /admin/products; returns 404 while the
+ * setting products_page_open is false. On-demand, edge-cached, purged on every change.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getSettingBool } from '../../lib/db/settings';
-import { productPath, publicOfferings } from '../../lib/offerings';
+import { getSetting, getSettingBool } from '../../lib/db/settings';
+import { parseStats, productPath, publicOfferings } from '../../lib/offerings';
 import { breadcrumbJsonLd } from '../../lib/seo';
 import { SITE } from '../../lib/site';
 
@@ -14,11 +14,12 @@ export const prerender = false;
 
 if (!(await getSettingBool('products_page_open'))) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 const { products, services } = await publicOfferings();
+const stats = parseStats(await getSetting('products_stats')).filter((s) => s.value.trim());
 const siteUrl = (Astro.site ?? new URL('https://trutiai.in/')).href;
-const external = (u: string | null) => !!u && u.startsWith('https://');
+const external = (u: string | null | undefined) => !!u && u.startsWith('https://');
 ---
 
-<BaseLayout title="Products and services" description={`${SITE.name} products you can use today, and AI and automation services for hospitals, restaurants and other organisations.`} jsonLd={[breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Products', url: `${siteUrl}products/` }])]}>
+<BaseLayout title="Products and services" description={`${SITE.name} products you can use today, and AI and automation services for hospitals, restaurants and other organisations.`} jsonLd={[breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Products and services', url: `${siteUrl}products/` }])]}>
   <header class="max-w-3xl font-sans">
     <p class="text-sm font-semibold uppercase tracking-wide text-accent">Products and services</p>
     <h1 class="mt-2 text-3xl font-bold leading-tight tracking-tight md:text-4xl">Things we build, and work we do for you</h1>
@@ -33,21 +34,19 @@ const external = (u: string | null) => !!u && u.startsWith('https://');
     <h2 id="products-title" class="text-2xl font-bold">Products</h2>
     <p class="mt-1 text-sm text-muted">Live and ready to use.</p>
     {products.length === 0 ? <p class="mt-5 rounded-2xl border border-dashed border-line p-6 text-muted">Our first products are on their way.</p> : (
-      <ul class="mt-5 grid gap-5 md:grid-cols-2" data-testid="products">
+      <ul class="mt-5 grid gap-6 md:grid-cols-2" data-testid="products">
         {products.map((p) => (
-          <li class="flex flex-col rounded-2xl border border-line bg-surface p-6 transition hover:border-accent hover:shadow-lg">
-            <div class="flex items-start gap-4">
-              {p.icon ? <img src={p.icon} alt="" width="64" height="64" class="h-16 w-16 shrink-0 rounded-2xl object-cover" /> : <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-accent text-2xl font-bold text-white" aria-hidden="true">{p.name[0]}</span>}
-              <div class="min-w-0">
-                <p class="flex flex-wrap items-center gap-2"><a href={productPath(p.slug)} class="text-xl font-bold text-ink hover:text-accent">{p.name}</a>{p.badge && <span class="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-accent-strong">{p.badge}</span>}</p>
-                {p.tagline && <p class="mt-1 text-ink">{p.tagline}</p>}
-              </div>
+          <li class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent hover:shadow-lg">
+            {p.cover && <a href={productPath(p.slug)} tabindex="-1" aria-hidden="true"><img src={p.cover} alt="" loading="lazy" class="aspect-[12/5] w-full object-cover object-left-top" /></a>}
+            <div class="flex flex-1 flex-col p-6">
+              <p class="flex flex-wrap items-center gap-2"><a href={productPath(p.slug)} class="text-xl font-bold text-ink hover:text-accent">{p.name}</a>{p.badge && <span class="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-accent-strong">{p.badge}</span>}</p>
+              {p.tagline && <p class="mt-1 text-ink">{p.tagline}</p>}
+              {p.summary && <p class="mt-3 text-sm leading-relaxed text-muted">{p.summary}</p>}
+              <p class="mt-auto flex flex-wrap gap-3 pt-5 text-sm">
+                {p.ctaUrl && <a href={p.ctaUrl} target={external(p.ctaUrl) ? '_blank' : undefined} rel={external(p.ctaUrl) ? 'noopener' : undefined} class="rounded-full bg-accent px-5 py-2 font-semibold text-white hover:bg-accent-strong">{p.ctaLabel || 'Open'}</a>}
+                <a href={productPath(p.slug)} class="rounded-full border border-line px-5 py-2 font-semibold text-ink hover:border-accent">Learn more</a>
+              </p>
             </div>
-            {p.summary && <p class="mt-4 text-sm leading-relaxed text-muted">{p.summary}</p>}
-            <p class="mt-auto flex flex-wrap gap-3 pt-5 text-sm">
-              {p.ctaUrl && <a href={p.ctaUrl} target={external(p.ctaUrl) ? '_blank' : undefined} rel={external(p.ctaUrl) ? 'noopener' : undefined} class="rounded-full bg-accent px-5 py-2 font-semibold text-white hover:bg-accent-strong">{p.ctaLabel || 'Open'}</a>}
-              <a href={productPath(p.slug)} class="rounded-full border border-line px-5 py-2 font-semibold text-ink hover:border-accent">Learn more</a>
-            </p>
           </li>
         ))}
       </ul>
@@ -58,20 +57,65 @@ const external = (u: string | null) => !!u && u.startsWith('https://');
     <h2 id="services-title" class="text-2xl font-bold">Services</h2>
     <p class="mt-1 text-sm text-muted">AI and automation for organisations: we understand the problem first, then build the simplest thing that works and that you can afford to run.</p>
     {services.length === 0 ? <p class="mt-5 rounded-2xl border border-dashed border-line p-6 text-muted">Tell us what you need: <a href="/contact/" class="underline">contact us</a>.</p> : (
-      <ul class="mt-5 grid gap-5 sm:grid-cols-2" data-testid="services">
-        {services.map((s) => (
-          <li>
-            <a href={productPath(s.slug)} class="group flex h-full flex-col rounded-2xl border border-line bg-surface p-6 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
-              {s.icon ? <img src={s.icon} alt="" width="48" height="48" class="h-12 w-12 rounded-xl object-cover" /> : <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-tint text-lg font-bold text-accent group-hover:bg-accent group-hover:text-white" aria-hidden="true">{s.name[0]}</span>}
-              <span class="mt-4 block text-lg font-bold text-ink group-hover:text-accent">{s.name}</span>
-              {s.tagline && <span class="mt-1 block text-sm text-ink">{s.tagline}</span>}
-              {s.summary && <span class="mt-2 block text-sm leading-relaxed text-muted">{s.summary}</span>}
-              <span class="mt-auto flex items-center justify-between gap-2 pt-5 text-sm"><span class="font-semibold text-accent-strong">{s.price ?? ''}</span><span class="font-semibold text-accent">Learn more →</span></span>
-            </a>
-          </li>
-        ))}
+      <ul class="mt-5 grid gap-6 sm:grid-cols-2" data-testid="services">
+        {services.map((s) => {
+          const demo = s.links[0];
+          return (
+            <li class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
+              {s.cover
+                ? <a href={productPath(s.slug)} tabindex="-1" aria-hidden="true"><img src={s.cover} alt="" loading="lazy" class="aspect-[12/5] w-full object-cover object-left-top" /></a>
+                : <span class="flex aspect-[12/5] items-center justify-center bg-tint text-4xl font-bold text-accent" aria-hidden="true">{s.name[0]}</span>}
+              <div class="flex flex-1 flex-col p-6">
+                <a href={productPath(s.slug)} class="text-lg font-bold text-ink hover:text-accent">{s.name}</a>
+                {s.tagline && <p class="mt-1 text-sm text-ink">{s.tagline}</p>}
+                {s.summary && <p class="mt-2 text-sm leading-relaxed text-muted">{s.summary}</p>}
+                <p class="mt-auto flex flex-wrap items-center gap-3 pt-5 text-sm">
+                  <a href={productPath(s.slug)} class="rounded-full bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-strong">Learn more</a>
+                  {demo && <a href={demo.url} target={external(demo.url) ? '_blank' : undefined} rel={external(demo.url) ? 'noopener' : undefined} class="rounded-full border border-line px-4 py-2 font-semibold text-ink hover:border-accent" data-testid="demo">{demo.label} ↗</a>}
+                  {s.price && <span class="ml-auto font-semibold text-accent-strong">{s.price}</span>}
+                </p>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     )}
+
+    {stats.length > 0 && (
+      <div class="mt-10 grid gap-4 rounded-2xl bg-accent p-6 text-white sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none" data-testid="stats">
+        {stats.map((st) => (
+          <div class="text-center">
+            <p class="text-4xl font-bold tabular-nums md:text-5xl" data-count={st.value}>{st.value}</p>
+            <p class="mt-1 text-sm text-white/85">{st.label}</p>
+          </div>
+        ))}
+      </div>
+    )}
+
     <p class="mt-6 rounded-2xl bg-tint p-5 text-sm">Have something else in mind? <a href="/contact/" class="font-semibold text-accent underline">Tell us about it</a> and we will reply within two working days.</p>
   </section>
+
+  {stats.length > 0 && (
+    <script is:inline>
+      // Count each number up from 0 when the counters scroll into view ("107+" keeps its "+").
+      (() => {
+        const els = [...document.querySelectorAll('[data-count]')];
+        if (!els.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const run = (el) => {
+          const m = /^([^\d]*)([\d,]+)(.*)$/.exec(el.dataset.count || '');
+          if (!m) return;
+          const target = Number(m[2].replace(/,/g, ''));
+          const start = performance.now();
+          const tick = (t) => {
+            const k = Math.min(1, (t - start) / 1200);
+            el.textContent = m[1] + Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString('en-IN') + m[3];
+            if (k < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        };
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: 0.4 });
+        els.forEach((el) => io.observe(el));
+      })();
+    </script>
+  )}
 </BaseLayout>

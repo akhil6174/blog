@@ -30,7 +30,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
           {item.label}
         </a>
       ))}
-      <a href="/products/" hidden data-products-link aria-current={isActive('/products/') ? 'page' : undefined} class:list={['rounded-md px-2.5 py-1.5 transition hover:bg-tint hover:text-ink', isActive('/products/') ? 'font-semibold text-ink' : 'text-muted']}>Products</a>
+      <a href="/products/" hidden data-products-link aria-current={isActive('/products/') ? 'page' : undefined} class:list={['rounded-md px-2.5 py-1.5 transition hover:bg-tint hover:text-ink', isActive('/products/') ? 'font-semibold text-ink' : 'text-muted']}>Services</a>
     </nav>
 
     <div class="ml-auto flex items-center gap-2 font-sans text-sm">
@@ -59,7 +59,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     </form>
     <nav aria-label="Primary (mobile)" class="mt-3 flex flex-wrap gap-1 text-sm lg:hidden">
       {nav.map((item) => <a href={item.href} class="rounded-full border border-line px-3 py-1 text-muted hover:text-ink">{item.label}</a>)}
-      <a href="/products/" hidden data-products-link class="rounded-full border border-line px-3 py-1 text-muted hover:text-ink">Products</a>
+      <a href="/products/" hidden data-products-link class="rounded-full border border-line px-3 py-1 text-muted hover:text-ink">Services</a>
     </nav>
   </div>
 </header>
@@ -70,12 +70,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   (() => {
     const reveal = () => document.querySelectorAll('[data-products-link]').forEach((a) => a.removeAttribute('hidden'));
     const show = () => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', reveal) : reveal());
-    let v = null;
-    try { v = sessionStorage.getItem('trutiai-site'); } catch {}
-    if (v) { if (JSON.parse(v).products) show(); return; }
-    fetch('/api/site').then((r) => (r.ok ? r.json() : null)).then((d) => {
+    // Only "on" is remembered (for 10 minutes); "off" is checked again on the next page, so switching the page on
+    // shows the link to everyone straight away.
+    let on = 0;
+    try { on = Number(localStorage.getItem('trutiai-products-on') || 0); } catch {}
+    if (Date.now() - on < 600_000) { show(); return; }
+    fetch('/api/site', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
       if (!d) return;
-      try { sessionStorage.setItem('trutiai-site', JSON.stringify(d)); } catch {}
+      try { d.products ? localStorage.setItem('trutiai-products-on', String(Date.now())) : localStorage.removeItem('trutiai-products-on'); } catch {}
       if (d.products) show();
     }).catch(() => {});
   })();

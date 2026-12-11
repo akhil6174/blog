@@ -4,6 +4,7 @@
  *  publish { id, published }
  *  delete { id }       also deletes its uploaded files
  *  settings { open }   turn the public /products/ page on or off
+ *  stats { stats }     the counters shown under the services ([{ label, value }], up to 6)
  */
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
@@ -13,14 +14,14 @@ import { audit } from '../../../lib/audit';
 import { db, offerings } from '../../../lib/db';
 import { setSetting } from '../../../lib/db/settings';
 import { MEDIA_PATH } from '../../../lib/media';
-import { getById, refreshProducts } from '../../../lib/offerings';
+import { getById, refreshProducts, SITE_IMAGE } from '../../../lib/offerings';
 import { toSlug } from '../../../lib/simple-md';
 
 export const prerender = false;
 const json = (b: unknown, status = 200) => Response.json(b, { status, headers: { 'cache-control': 'no-store' } });
 const opt = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
 const url = z.string().trim().max(500).refine((v) => /^(https:\/\/|\/|mailto:)[^\s]*$/.test(v), 'Links must start with https://, / or mailto:');
-const image = z.string().trim().max(200).refine((v) => MEDIA_PATH.test(v), 'Upload images with the upload buttons.');
+const image = z.string().trim().max(200).refine((v) => MEDIA_PATH.test(v) || SITE_IMAGE.test(v), 'Upload images with the upload buttons.');
 const FileItem = z.object({ label: z.string().trim().max(60), key: z.string().regex(/^[a-f0-9]{24}$/), name: z.string().max(90), size: z.number().int().min(0), type: z.string().max(80) });
 
 const Offering = z.object({
@@ -49,6 +50,7 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('publish'), id: z.number().int(), published: z.boolean() }),
   z.object({ action: z.literal('delete'), id: z.number().int() }),
   z.object({ action: z.literal('settings'), open: z.boolean() }),
+  z.object({ action: z.literal('stats'), stats: z.array(z.object({ label: z.string().trim().min(1, 'Each counter needs a label.').max(60), value: z.string().trim().max(20) })).max(6) }),
 ]);
 
 const dropFiles = async (keys: string[]) => { for (const k of keys) await env.CACHE.delete(`file:${k}`).catch(() => {}); };
@@ -100,6 +102,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
     await refreshProducts(o.slug);
     target = String(b.id);
+  } else if (b.action === 'stats') {
+    await setSetting('products_stats', JSON.stringify(b.stats));
+    await refreshProducts();
+    message = 'Counters saved.';
   } else {
     await setSetting('products_page_open', String(b.open));
     await refreshProducts();

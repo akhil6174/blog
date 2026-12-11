@@ -120,6 +120,13 @@
       "when": 1796841708285,
       "tag": "0016_seed_products",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796978867616,
+      "tag": "0017_product_images",
+      "breakpoints": true
     }
   ]
 }
