@@ -134,6 +134,13 @@
       "when": 1797165911117,
       "tag": "0018_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797167973688,
+      "tag": "0019_certificate_owner",
+      "breakpoints": true
     }
   ]
 }

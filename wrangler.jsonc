@@ -43,6 +43,8 @@
   },
 
   // D1: users, posts, comments, stats, moderation log. Create with: npx wrangler d1 create tech-blog-db
+  // Public certificate verification: 30 lookups a minute per IP (Workers Rate Limiting, free plan; D-056).
+  "ratelimits": [{ "name": "VERIFY_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   "d1_databases": [
     {
       "binding": "DB",

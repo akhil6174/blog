@@ -1,0 +1,72 @@
+---
+/**
+ * /me/certificates/<code>/ : the full certificate for its OWNER only (D-056). Sign-in is enforced by the
+ * middleware (/me is protected); ownership is checked here on every request with canOpen(): the signed-in
+ * account's verified email must equal the certificate's registered email. Anyone else, whatever code they type,
+ * gets 403 and a link to the public verification page. "Download PDF" prints this page to PDF in the owner's own
+ * browser, so no PDF file is stored or exposed by URL. Every view and refusal is written to the audit log.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Certificate from '../../../components/Certificate.astro';
+import { audit } from '../../../lib/audit';
+import { canOpen, certificateTitle, getCertificate, longDate, normaliseCode, verifyPath } from '../../../lib/certificates';
+
+export const prerender = false;
+
+const viewer = Astro.locals.user!;
+const code = normaliseCode(Astro.params.code ?? '');
+const c = await getCertificate(code);
+const ok = c ? await canOpen(c, viewer) : false;
+await audit(viewer.id, ok ? 'certificate:view' : 'certificate:denied', code.slice(0, 40), null);
+if (!c || !ok) {
+  Astro.response.status = c ? 403 : 404;
+}
+const siteUrl = (Astro.site ?? new URL('https://trutiai.in/')).href;
+const verifyUrl = c ? new URL(verifyPath(c.code), siteUrl).href : '';
+const linkedIn = c && ok ? `https://www.linkedin.com/profile/add?${new URLSearchParams({
+  startTask: 'CERTIFICATION_NAME', name: `${c.role}, TrutiAI`, organizationName: 'TrutiAI',
+  issueYear: c.issuedOn.slice(0, 4), issueMonth: String(Number(c.issuedOn.slice(5, 7))), certUrl: verifyUrl, certId: c.code,
+}).toString()}` : '';
+---
+
+<BaseLayout title={c && ok ? `${certificateTitle(c.kind)}: ${c.name}` : 'Certificate'} description="Your TrutiAI certificate." noindex>
+  {!c || !ok ? (
+    <section class="mx-auto max-w-xl py-14 font-sans" data-testid="denied">
+      <h1 class="text-2xl font-extrabold text-ink">{c ? 'This certificate belongs to another account' : 'Certificate not found'}</h1>
+      <p class="mt-3 text-muted">{c ? 'Only the person it was issued to can open the certificate, after signing in with the email address it was issued to. ' : ''}Anyone can still check whether a certificate is genuine on the verification page.</p>
+      {!viewer.emailVerified && <p class="mt-3 text-sm text-muted">Your account's email address is not verified. Sign in with Google to open your certificates.</p>}
+      <p class="mt-6 flex flex-wrap gap-3"><a href={c ? verifyPath(c.code) : '/verify/'} class="rounded-full border border-line px-5 py-2.5 font-semibold text-ink hover:border-accent hover:text-accent">Go to the verification page</a> <a href="/me/certificates/" class="rounded-full px-5 py-2.5 font-semibold text-accent hover:underline">My certificates</a></p>
+    </section>
+  ) : (
+    <>
+      <div class="no-print mx-auto max-w-5xl pt-6 font-sans">
+        <p class="text-sm"><a href="/me/certificates/" class="text-muted underline">← My certificates</a></p>
+        {c.revoked ? (
+          <p class="mt-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-800" data-testid="cert-status"><strong>Revoked.</strong> TrutiAI has revoked this certificate. It is no longer valid and cannot be downloaded.</p>
+        ) : (
+          <p class="hue-teal mt-3 rounded-2xl px-5 py-4" style="background: var(--hue-bg); color: var(--hue-fg)" data-testid="cert-status"><strong>Your certificate.</strong> Issued on {longDate(c.issuedOn)}. Only you can open this page; share the verification link instead.</p>
+        )}
+        <div class="mt-4 flex flex-wrap gap-3 text-sm">
+          {!c.revoked && <button type="button" id="print" class="btn-hero rounded-full px-5 py-2.5 font-semibold" data-testid="download">Download PDF</button>}
+          <button type="button" id="copy" data-url={verifyUrl} class="rounded-full border border-line bg-surface px-5 py-2.5 font-semibold text-ink hover:border-accent hover:text-accent">Copy verification link</button>
+          <a href={verifyPath(c.code)} target="_blank" class="rounded-full border border-line bg-surface px-5 py-2.5 font-semibold text-ink hover:border-accent hover:text-accent">View public verification page</a>
+          {!c.revoked && <a href={linkedIn} target="_blank" rel="noopener" class="rounded-full border border-line bg-surface px-5 py-2.5 font-semibold text-ink hover:border-accent hover:text-accent">Add to LinkedIn</a>}
+          <span id="copied" class="self-center text-muted" role="status"></span>
+        </div>
+        {!c.revoked && <p class="mt-2 text-xs text-muted">Download PDF opens your browser's print window: choose “Save as PDF”.</p>}
+      </div>
+      <div class={`cert-wrap mx-auto mt-6 mb-12 max-w-5xl ${c.revoked ? 'no-print' : ''}`}>
+        <Certificate c={c} />
+      </div>
+      <script>
+        document.getElementById('print')?.addEventListener('click', () => window.print());
+        if (location.hash === '#download' && document.getElementById('print')) setTimeout(() => window.print(), 400);
+        const copy = document.getElementById('copy');
+        copy?.addEventListener('click', async () => {
+          const out = document.getElementById('copied')!;
+          try { await navigator.clipboard.writeText(copy.dataset.url!); out.textContent = 'Link copied.'; } catch { out.textContent = copy.dataset.url!; }
+        });
+      </script>
+    </>
+  )}
+</BaseLayout>

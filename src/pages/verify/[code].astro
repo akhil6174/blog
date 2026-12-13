@@ -1,0 +1,65 @@
+---
+/**
+ * /verify/<code>/ : public certificate verification (D-056). Works without signing in; rate limited per IP.
+ * Shows ONLY the approved fields from publicView(): status, ID, name, role, duration, issuer, issue date.
+ * Never the certificate image, a PDF, an email address or the institution.
+ * Every visitor gets the same link to /me/certificates/<code>/, which requires sign-in and checks ownership on
+ * the server; this page itself never reads the session, so it reveals nothing about who is looking.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCertificate, normaliseCode, ownerPath, publicView, verifyAllowed, verifyPath } from '../../lib/certificates';
+
+export const prerender = false;
+
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+const raw = Astro.params.code ?? '';
+const code = normaliseCode(raw);
+if (!(await verifyAllowed(Astro.request))) {
+  return new Response('Too many verification requests. Wait a minute and try again.', { status: 429, headers: { 'retry-after': '60', 'cache-control': 'no-store' } });
+}
+const c = await getCertificate(code);
+if (c && code !== raw) return Astro.redirect(verifyPath(code), 301);
+if (!c) Astro.response.status = 404;
+const v = c ? publicView(c) : null;
+---
+
+<BaseLayout title={v ? `Verify certificate ${v.code}` : 'Certificate not found'} description="Check that a TrutiAI internship or Campus Ambassador certificate is genuine." noindex>
+  <section class="mx-auto max-w-2xl py-12 font-sans">
+    <p class="eyebrow">Certificate verification</p>
+    {!v ? (
+      <>
+        <h1 class="mt-2 text-3xl font-extrabold text-ink">Invalid certificate</h1>
+        <p class="mt-4 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-800" data-testid="cert-status"><strong>Invalid.</strong> No TrutiAI certificate has the ID <span class="font-mono">{code.slice(0, 40)}</span>. Check the ID and try again.</p>
+        <p class="mt-6"><a href="/verify/" class="font-semibold text-accent hover:underline">← Check another ID</a></p>
+      </>
+    ) : (
+      <>
+        <h1 class="mt-2 text-3xl font-extrabold text-ink md:text-4xl">{v.title}</h1>
+        {v.status === 'valid' ? (
+          <p class="hue-teal mt-5 flex items-start gap-3 rounded-2xl px-5 py-4" style="background: var(--hue-bg); color: var(--hue-fg)" data-testid="cert-status">
+            <svg class="mt-0.5 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="m9 12 2 2 4-4" /></svg>
+            <span><strong>Valid.</strong> This certificate is genuine. It was issued by {v.issuer} and has not been revoked.</span>
+          </p>
+        ) : (
+          <p class="mt-5 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-800" data-testid="cert-status"><strong>Revoked.</strong> {v.issuer} has revoked this certificate. It is no longer valid, even if you have a printed or PDF copy.</p>
+        )}
+        <dl class="card-lift mt-6 grid gap-0 divide-y divide-line overflow-hidden text-sm" data-testid="cert-facts">
+          {[
+            ['Status', v.status === 'valid' ? 'Valid' : 'Revoked'],
+            ['Certificate ID', v.code],
+            ['Name', v.name],
+            ['Role', v.role],
+            ['Duration', v.duration],
+            ['Issued by', v.issuer],
+            ['Date of issue', v.issuedOn],
+          ].map(([k, val]) => (
+            <div class="grid grid-cols-[9rem_1fr] gap-3 px-5 py-3"><dt class="text-muted">{k}</dt><dd class={`font-semibold text-ink ${k === 'Certificate ID' ? 'font-mono' : ''}`}>{val}</dd></div>
+          ))}
+        </dl>
+        <p class="mt-4 text-xs text-muted">Checked live against TrutiAI's records just now. The certificate document itself is available only to its holder.</p>
+        <p class="mt-6 text-sm text-muted">Is this your certificate? <a href={ownerPath(v.code)} class="font-semibold text-accent hover:underline" data-testid="owner-link">Open it</a> after signing in with the email it was issued to.</p>
+      </>
+    )}
+  </section>
+</BaseLayout>

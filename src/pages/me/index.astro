@@ -16,6 +16,7 @@ import { writerStats } from '../../lib/dashboard';
 import { lastMonths, monthShort } from '../../lib/months';
 import { ambassadorStats, collegeNames } from '../../lib/ambassadors';
 import { getProgress } from '../../lib/dsa';
+import { myCertificates } from '../../lib/certificates';
 import { badges as dsaBadges, streaks as dsaStreaks, summarize as dsaSummary, weeklySolves } from '../../lib/dsa-sheet';
 
 export const prerender = false;
@@ -42,6 +43,7 @@ const dsaTimes = dsa.filter((p) => p.solvedAt).map((p) => p.solvedAt!);
 const dsaSum = dsaSummary(new Set(dsa.filter((p) => p.solvedAt).map((p) => p.id)));
 const dsaStreak = dsaStreaks(dsaTimes);
 const dsaEarned = dsaBadges(dsa).filter((b) => b.earned);
+const myCerts = await myCertificates(user);
 const cfg = await programmeConfig();
 const isAdmin = user.role === 'admin';
 const showProgramme = (cfg.open || isAdmin) && mine.some((p) => p.kind === 'community');
@@ -90,6 +92,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
     <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Account">
       <a href="/me/notifications/" class="rounded border border-line px-3 py-1.5">Notifications{Number(unread) > 0 && <span class="ml-1.5 rounded-full bg-accent px-1.5 text-xs font-semibold text-white">{Number(unread)}</span>}</a>
       <a href="/me/saved/" class="rounded border border-line px-3 py-1.5">Saved articles</a>
+      <a href="/me/certificates/" class="rounded border border-line px-3 py-1.5" data-testid="my-certs-link">My certificates{myCerts.length > 0 && <span class="ml-1.5 rounded-full bg-accent px-1.5 text-xs font-semibold text-white">{myCerts.length}</span>}</a>
       {showProgramme && <a href="#programme" class="rounded border border-line px-3 py-1.5">Earnings</a>}
       {amb && <a href="#ambassador" class="rounded border border-line px-3 py-1.5">Ambassador</a>}
       <a href="#dsa-title" class="rounded border border-line px-3 py-1.5">DSA sheet</a>
@@ -97,6 +100,12 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
       <a href="#profile-title" class="rounded border border-line px-3 py-1.5">Edit profile</a>
     </nav>
 
+    {myCerts.length > 0 && (
+      <section class="hue-violet mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-sm" style="background: var(--hue-bg)" aria-labelledby="certs-title">
+        <p><strong id="certs-title" class="text-ink">My certificates:</strong> <span class="text-muted">{myCerts.length} issued to you{myCerts.some((c) => c.revoked) ? ' (some revoked)' : ''}. View, download and share the verification link.</span></p>
+        <a href="/me/certificates/" class="rounded-full bg-accent px-4 py-2 font-semibold text-white">Open my certificates</a>
+      </section>
+    )}
     <p id="flash" class="mt-4 min-h-5 text-sm text-accent" role="status"></p>
 
     <section class="mt-2" aria-labelledby="month-title">

@@ -1,0 +1,113 @@
+---
+/**
+ * /admin/certificates : issue intern and campus ambassador certificates with the owner's registered email, start
+ * and completion dates and a specific role; edit, preview, revoke or delete them (admin only; D-055, D-056).
+ * "Fill from People page" copies name, role and college from /admin/people.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { duration, INTERN_ROLES, listCertificates, longDate, verifyPath, type Certificate } from '../../../lib/certificates';
+import { listAll } from '../../../lib/people';
+
+export const prerender = false;
+
+const certs = await listCertificates();
+const people = (await listAll()).map((p) => ({ kind: p.kind, name: p.name, role: p.role ?? '', college: p.college ?? '' }));
+const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+const field = 'rounded border border-line bg-page px-3 py-2';
+const forms: (Certificate | null)[] = [null, ...certs];
+---
+
+<BaseLayout title="Certificates" description="Issue certificates." noindex wide>
+  <div class="mx-auto max-w-4xl py-8 font-sans">
+    <p class="text-sm"><a href="/admin/" class="text-muted underline">← Editor dashboard</a></p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight">Certificates</h1>
+    <p class="text-sm text-muted">Issue each certificate to the email the person signs in with (Google). Only that account can open and download it, from <strong>My certificates</strong> on their dashboard. Anyone can check it at <a href="/verify/" target="_blank" class="underline">trutiai.in/verify</a>, which shows the name, role and dates but never the certificate itself or the email.</p>
+    <p id="flash" class="mt-3 min-h-5 text-sm text-accent" role="status"></p>
+    <datalist id="roles">{INTERN_ROLES.map((r) => <option value={r} />)}<option value="Campus Ambassador" /></datalist>
+
+    {forms.map((c) => {
+      const form = (
+        <form class="cert-form grid gap-3 text-sm" data-code={c?.code ?? ''}>
+          {!c && people.length > 0 && (
+            <label class="grid gap-1"><span class="font-semibold">Fill from People page <span class="font-normal text-muted">(optional)</span></span>
+              <select class={`fill ${field}`}>
+                <option value="">Choose a person…</option>
+                {people.map((p, i) => <option value={i}>{p.name} ({p.kind === 'intern' ? 'intern' : 'ambassador'})</option>)}
+              </select>
+            </label>
+          )}
+          <fieldset class="flex flex-wrap gap-4"><legend class="mb-1 font-semibold">Type</legend>
+            <label class="flex items-center gap-2"><input type="radio" name="kind" value="intern" checked={(c?.kind ?? 'intern') === 'intern'} /> Internship</label>
+            <label class="flex items-center gap-2"><input type="radio" name="kind" value="ambassador" checked={c?.kind === 'ambassador'} /> Campus Ambassador</label>
+          </fieldset>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="grid gap-1"><span class="font-semibold">Full name <span class="font-normal text-muted">(as it should print)</span></span><input name="name" required maxlength="80" value={c?.name ?? ''} placeholder="Priya Sharma" class={field} /></label>
+            <label class="grid gap-1"><span class="font-semibold">Registered email <span class="font-normal text-muted">(their Google sign-in; never shown publicly)</span></span><input name="email" type="email" required maxlength="200" value={c?.email ?? ''} placeholder="priya@gmail.com" class={field} /></label>
+            <label class="grid gap-1"><span class="font-semibold">Role <span class="font-normal text-muted">(be specific)</span></span><input name="role" required maxlength="60" list="roles" value={c?.role ?? ''} placeholder="Machine Learning Intern" class={field} /></label>
+            <label class="grid gap-1"><span class="font-semibold">Institution / college</span><input name="college" maxlength="140" value={c?.college ?? ''} placeholder="ABC Institute of Technology, Lucknow" class={field} /></label>
+            <label class="grid gap-1"><span class="font-semibold">Start date</span><input name="startOn" type="date" required value={c?.startOn ?? ''} class={field} /></label>
+            <label class="grid gap-1"><span class="font-semibold">Completion date</span><input name="endOn" type="date" required value={c?.endOn ?? ''} class={field} /></label>
+          </div>
+          <label class="grid gap-1"><span class="font-semibold">What they did <span class="font-normal text-muted">(optional, one line)</span></span><input name="details" maxlength="160" value={c?.details ?? ''} placeholder="Built an AI resume screener with Python and open-source models" class={field} /></label>
+          <label class="grid gap-1 sm:max-w-xs"><span class="font-semibold">Date of issue</span><input name="issuedOn" type="date" required value={c?.issuedOn ?? today} class={field} /></label>
+          <div><button class="rounded bg-accent px-4 py-2 font-semibold text-white">{c ? 'Save changes' : 'Issue certificate'}</button></div>
+        </form>
+      );
+      return c ? (
+        <article class="mt-3 rounded-xl border border-line bg-surface p-4 text-sm">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold">{c.name} <span class="font-normal text-muted">· {c.kind === 'intern' ? 'Internship' : 'Campus Ambassador'} · {c.role}</span> {c.revoked && <span class="ml-1 rounded bg-red-50 px-1.5 py-0.5 text-xs font-semibold text-red-700">revoked</span>} {!c.email && <span class="ml-1 rounded bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">no owner email</span>}</p>
+              <p class="text-xs text-muted"><span class="font-mono">{c.code}</span> · {duration(c)} · issued {longDate(c.issuedOn)}{c.email && ` · ${c.email}`}{c.userId ? ' · account linked' : ''}</p>
+            </div>
+            <a href={`/admin/certificates/${c.code}/`} target="_blank" class="underline">Preview</a>
+            <a href={verifyPath(c.code)} target="_blank" class="underline">Public page</a>
+            <button type="button" class="copy rounded border border-line px-3 py-1" data-url={`https://trutiai.in${verifyPath(c.code)}`}>Copy verify link</button>
+            <button type="button" class="act rounded border border-line px-3 py-1" data-body={JSON.stringify({ action: 'revoke', code: c.code, revoked: !c.revoked })} data-confirm={c.revoked ? '' : `Revoke ${c.name}'s certificate? The verification page will say it is revoked.`}>{c.revoked ? 'Make valid' : 'Revoke'}</button>
+            <button type="button" class="act rounded border border-line px-3 py-1 text-red-700" data-body={JSON.stringify({ action: 'delete', code: c.code })} data-confirm={`Delete ${c.name}'s certificate for good? Verification will say "Invalid". Revoke is usually better.`}>Delete</button>
+          </div>
+          <details class="mt-3"><summary class="cursor-pointer font-semibold text-accent">Edit</summary><div class="mt-3">{form}</div></details>
+        </article>
+      ) : (
+        <details class="mt-2 rounded-xl border border-line bg-surface p-5" open>
+          <summary class="cursor-pointer text-lg font-bold">Issue a certificate</summary>
+          <div class="mt-4">{form}</div>
+        </details>
+      );
+    })}
+    {certs.length === 0 && <p class="mt-6 text-sm text-muted">No certificates issued yet.</p>}
+  </div>
+
+  <script is:inline define:vars={{ people }}>
+    const flash = document.getElementById('flash');
+    async function post(body) {
+      const r = await fetch('/api/admin/certificates', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      flash.textContent = r.ok ? d.message || 'Done.' : d.error || 'Failed.';
+      flash.className = 'mt-3 min-h-5 text-sm ' + (r.ok ? 'text-accent' : 'text-red-700');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (r.ok) setTimeout(() => location.reload(), 900);
+    }
+    document.querySelectorAll('form.cert-form').forEach((form) => {
+      const fill = form.querySelector('select.fill');
+      fill?.addEventListener('change', () => {
+        const p = people[Number(fill.value)];
+        if (!p) return;
+        form.querySelector(`input[name=kind][value=${p.kind}]`).checked = true;
+        form.elements.name.value = p.name;
+        form.elements.college.value = p.college;
+        form.elements.role.value = p.kind === 'ambassador' ? 'Campus Ambassador' : (/^intern$/i.test(p.role) ? '' : p.role);
+      });
+      form.querySelectorAll('input[name=kind]').forEach((r) => r.addEventListener('change', () => {
+        if (r.value === 'ambassador' && !form.elements.role.value) form.elements.role.value = 'Campus Ambassador';
+      }));
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const certificate = Object.fromEntries(new FormData(form).entries());
+        post(form.dataset.code ? { action: 'update', code: form.dataset.code, certificate } : { action: 'issue', certificate });
+      });
+    });
+    document.querySelectorAll('button.act').forEach((b) => b.addEventListener('click', () => { if (b.dataset.confirm && !confirm(b.dataset.confirm)) return; post(JSON.parse(b.dataset.body)); }));
+    document.querySelectorAll('button.copy').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.url); b.textContent = 'Copied'; } catch { prompt('Copy this link', b.dataset.url); } }));
+  </script>
+</BaseLayout>

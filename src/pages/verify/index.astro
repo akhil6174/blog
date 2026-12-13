@@ -1,6 +1,6 @@
 ---
-/** /verify/ : look up a TrutiAI certificate by its ID (D-055). Static; the form sends you to /certificates/<code>/. */
-import BaseLayout from '../layouts/BaseLayout.astro';
+/** /verify/ : look up a TrutiAI certificate by its ID (D-055). Static; the form sends you to /verify/<code>/. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Verify a TrutiAI certificate" description="Check that an internship or Campus Ambassador certificate was issued by TrutiAI. Enter the certificate ID printed on it.">
@@ -24,7 +24,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       e.preventDefault();
       const code = input.value.trim().toUpperCase().replace(/\s+/g, '');
       if (!/^TAI-(INT|CA)-\d{2}-[2-9A-HJ-NP-Z]{6}$/.test(code)) { err.textContent = 'That does not look like a TrutiAI certificate ID. Check it and try again.'; return; }
-      location.href = `/certificates/${code}/`;
+      location.href = `/verify/${code}/`;
     });
   </script>
 </BaseLayout>

@@ -5,6 +5,17 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-13 — Certificates: owner-only access and public verification (D-056)
+- Certificate design: dates as "20 November 2026 to 20 December 2026"; statement "has successfully completed an internship at TrutiAI as a [Role] from [Start] to [End]."; specific roles (plain "Intern" refused, suggestions in the admin form); signatory "Akhilendra Dwivedi, Internship Coordinator, For TrutiAI"; larger, readable seal; a details strip (institution, role, start, completion) fills the empty space; QR code larger with a white quiet zone, pointing to /verify/<ID>/.
+- Ownership: every certificate has the owner's registered email (never shown publicly) and is linked to their account. /me/certificates/<ID>/ shows the full certificate and Download PDF ONLY to the signed-in account whose verified email matches (checked on the server on every request; others get 403, visitors are sent to sign in, unverified accounts are refused).
+- No PDF file is stored anywhere: the owner's browser makes the PDF from the protected page, so there is no file URL to leak.
+- Public /verify/<ID>/: status (Valid / Revoked / Invalid), ID, name, role, duration, issuer, issue date only. No certificate, PDF, email or institution. Not cached, so revocation shows at once. Rate limited to 30 lookups a minute per IP (Workers Rate Limiting binding VERIFY_LIMITER).
+- My certificates (/me/certificates/ and a dashboard band): title, role, completion date, ID, status; view, download, copy verification link, open public page; empty state.
+- Admin: owner email, start and completion dates, edit, preview, revoke, delete. Audit log records issue, update, view, denied access, revoke and delete.
+- Old /certificates/<ID>/ links redirect to /verify/<ID>/. Migration 0019 adds email, user_id, start_on, end_on.
+- Test: tests/e2e/certificates.e2e.mjs (43 checks).
+
+
 ### 2026-12-13 — Certificates for interns and campus ambassadors (D-055)
 - /admin/certificates: issue an Internship or Campus Ambassador certificate (name, role, college, period, one line of work, date), optionally filled from the People page; copy link, revoke / make valid, delete.
 - /certificates/<code>/: the certificate (A4 landscape, scales on phones), "Verified" or "Not valid" banner, Download PDF (browser print, one A4 page), Copy link, Add to LinkedIn. QR code drawn server-side with uqr. noindex.

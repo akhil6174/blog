@@ -183,6 +183,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       item('/write/', 'Write an article');
       item('/me/notifications/', 'Notifications', notifCount);
       item('/me/saved/', 'Saved articles');
+      item('/me/certificates/', 'My certificates');
       item('/me/#profile-title', 'Profile settings');
       if (u.role === 'admin') {
         list.append(el('div', { class: 'my-1.5 border-t border-line' }));

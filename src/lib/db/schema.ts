@@ -596,10 +596,17 @@ export const certificates = sqliteTable(
     details: text('details'),
     /** Issue date as YYYY-MM-DD. */
     issuedOn: text('issued_on').notNull(),
+    /** Owner's registered email (lower case). Only the signed-in account with this verified email can open the certificate. Never shown publicly. */
+    email: text('email'),
+    /** Owner's account id, bound on issue (if the account exists) or on the owner's first verified visit. */
+    userId: text('user_id'),
+    /** Start and completion dates as YYYY-MM-DD; `period` holds them as text, "20 November 2026 to 20 December 2026". */
+    startOn: text('start_on'),
+    endOn: text('end_on'),
     revoked: integer('revoked', { mode: 'boolean' }).notNull().default(false),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(now),
   },
-  (t) => [index('certificates_kind_idx').on(t.kind, t.createdAt)],
+  (t) => [index('certificates_kind_idx').on(t.kind, t.createdAt), index('certificates_email_idx').on(t.email), index('certificates_user_idx').on(t.userId)],
 );
 
 export const schema = { user, session, account, verification, posts, postRevisions, postStats, raises, tags, postTags, comments, reports, moderationLog, auditLog, settings, bookmarks, notifications, competitions, competitionEntries, rewards, applications, internCodes, colleges, dsaProgress, people, notices, noticeReplies, events, toolUsage, offerings, certificates };

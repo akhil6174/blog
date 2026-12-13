@@ -1,0 +1,15 @@
+---
+/** /admin/certificates/<code>/ : admin-only preview of a certificate exactly as its owner sees it (D-056). */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Certificate from '../../../components/Certificate.astro';
+import { getCertificate, normaliseCode } from '../../../lib/certificates';
+
+export const prerender = false;
+const c = await getCertificate(normaliseCode(Astro.params.code ?? ''));
+if (!c) return new Response('Not found', { status: 404 });
+---
+
+<BaseLayout title={`Preview ${c.code}`} description="Certificate preview." noindex>
+  <p class="no-print mx-auto max-w-5xl pt-6 font-sans text-sm"><a href="/admin/certificates/" class="text-muted underline">← Certificates</a> · Admin preview. The owner sees this on their own page.</p>
+  <div class="cert-wrap mx-auto mt-4 mb-12 max-w-5xl"><Certificate c={c} /></div>
+</BaseLayout>
