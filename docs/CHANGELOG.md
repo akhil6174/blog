@@ -5,6 +5,13 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-13 — Design refresh (D-054)
+- New look, direction B "clean and colourful": stronger violet accent (#5b4bd5), self-hosted Plus Jakarta Sans headings and Inter body (Fontsource), soft hero glow, lifted cards with shadows, per-item colours (.hue-* in global.css) for tools, topics and services.
+- Home: hero now leads with products and services for industries (healthcare, restaurants, education, mobility, businesses), a collage of RouteAlike, the restaurant demo and an AI workflow card; students get a small secondary link. Also a "What we do" band, colourful tool and topic cards, gradient writing band.
+- Students hub and Products page restyled to match; service buttons use each service's colour.
+- Fix: the SGPA table on phones no longer pushes the page sideways (inline overflow on the scroller).
+
+
 ### 2026-12-11 · Products page: images, live demos, counters; Services link in the menu
 
 - **Menu link fixed:** the header remembered "page off" for the whole visit, so people who had visited before the page was switched on saw no link. It now remembers only "on" (10 minutes) and checks again otherwise. The link is labelled **Services**.

@@ -21,9 +21,9 @@ const external = (u: string | null | undefined) => !!u && u.startsWith('https://
 
 <BaseLayout title="Products and services" description={`${SITE.name} products you can use today, and AI and automation services for hospitals, restaurants and other organisations.`} jsonLd={[breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Products and services', url: `${siteUrl}products/` }])]}>
   <header class="max-w-3xl font-sans">
-    <p class="text-sm font-semibold uppercase tracking-wide text-accent">Products and services</p>
-    <h1 class="mt-2 text-3xl font-bold leading-tight tracking-tight md:text-4xl">Things we build, and work we do for you</h1>
-    <p class="mt-3 font-serif text-lg text-muted">Use our products today, or work with us to put AI and automation to work in your organisation.</p>
+    <p class="eyebrow">Products and services</p>
+    <h1 class="mt-2 text-4xl font-extrabold leading-[1.08] text-ink md:text-5xl">Things we build, and <span class="bg-gradient-to-r from-[#5b4bd5] via-[#7c4dd8] to-[#db2777] bg-clip-text text-transparent">work we do for you</span></h1>
+    <p class="mt-4 font-sans text-lg leading-relaxed text-muted">Use our products today, or work with us to put AI and automation to work in your organisation.</p>
     <p class="mt-4 flex flex-wrap gap-2 text-sm">
       <a href="#products-title" class="rounded-full border border-line px-4 py-1.5 font-semibold hover:border-accent">Products</a>
       <a href="#services-title" class="rounded-full border border-line px-4 py-1.5 font-semibold hover:border-accent">Services</a>
@@ -31,19 +31,19 @@ const external = (u: string | null | undefined) => !!u && u.startsWith('https://
   </header>
 
   <section class="mt-10 font-sans" aria-labelledby="products-title">
-    <h2 id="products-title" class="text-2xl font-bold">Products</h2>
+    <h2 id="products-title" class="text-3xl font-extrabold text-ink">Products</h2>
     <p class="mt-1 text-sm text-muted">Live and ready to use.</p>
     {products.length === 0 ? <p class="mt-5 rounded-2xl border border-dashed border-line p-6 text-muted">Our first products are on their way.</p> : (
       <ul class="mt-5 grid gap-6 md:grid-cols-2" data-testid="products">
         {products.map((p) => (
-          <li class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent hover:shadow-lg">
+          <li class="card-lift hue-teal flex flex-col overflow-hidden">
             {p.cover && <a href={productPath(p.slug)} tabindex="-1" aria-hidden="true"><img src={p.cover} alt="" loading="lazy" class="aspect-[12/5] w-full object-cover object-left-top" /></a>}
             <div class="flex flex-1 flex-col p-6">
-              <p class="flex flex-wrap items-center gap-2"><a href={productPath(p.slug)} class="text-xl font-bold text-ink hover:text-accent">{p.name}</a>{p.badge && <span class="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-accent-strong">{p.badge}</span>}</p>
+              <p class="flex flex-wrap items-center gap-2"><a href={productPath(p.slug)} class="font-display text-xl font-bold text-ink hover:text-accent">{p.name}</a>{p.badge && <span class="hue-chip rounded-full px-2.5 py-0.5 text-xs font-semibold">{p.badge}</span>}</p>
               {p.tagline && <p class="mt-1 text-ink">{p.tagline}</p>}
               {p.summary && <p class="mt-3 text-sm leading-relaxed text-muted">{p.summary}</p>}
               <p class="mt-auto flex flex-wrap gap-3 pt-5 text-sm">
-                {p.ctaUrl && <a href={p.ctaUrl} target={external(p.ctaUrl) ? '_blank' : undefined} rel={external(p.ctaUrl) ? 'noopener' : undefined} class="rounded-full bg-accent px-5 py-2 font-semibold text-white hover:bg-accent-strong">{p.ctaLabel || 'Open'}</a>}
+                {p.ctaUrl && <a href={p.ctaUrl} target={external(p.ctaUrl) ? '_blank' : undefined} rel={external(p.ctaUrl) ? 'noopener' : undefined} class="btn-hero rounded-full px-5 py-2 font-semibold">{p.ctaLabel || 'Open'}</a>}
                 <a href={productPath(p.slug)} class="rounded-full border border-line px-5 py-2 font-semibold text-ink hover:border-accent">Learn more</a>
               </p>
             </div>
@@ -54,25 +54,27 @@ const external = (u: string | null | undefined) => !!u && u.startsWith('https://
   </section>
 
   <section class="mt-16 font-sans" aria-labelledby="services-title">
-    <h2 id="services-title" class="text-2xl font-bold">Services</h2>
+    <h2 id="services-title" class="text-3xl font-extrabold text-ink">Services</h2>
     <p class="mt-1 text-sm text-muted">AI and automation for organisations: we understand the problem first, then build the simplest thing that works and that you can afford to run.</p>
     {services.length === 0 ? <p class="mt-5 rounded-2xl border border-dashed border-line p-6 text-muted">Tell us what you need: <a href="/contact/" class="underline">contact us</a>.</p> : (
       <ul class="mt-5 grid gap-6 sm:grid-cols-2" data-testid="services">
-        {services.map((s) => {
+        {services.map((s, i) => {
           const demo = s.links[0];
+          const hue = (['violet', 'rose', 'amber', 'sky', 'teal', 'green'] as const)[i % 6];
           return (
-            <li class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
+            <li class={`card-lift hue-${hue} flex flex-col overflow-hidden`}>
               {s.cover
                 ? <a href={productPath(s.slug)} tabindex="-1" aria-hidden="true"><img src={s.cover} alt="" loading="lazy" class="aspect-[12/5] w-full object-cover object-left-top" /></a>
-                : <span class="flex aspect-[12/5] items-center justify-center bg-tint text-4xl font-bold text-accent" aria-hidden="true">{s.name[0]}</span>}
+                : <span class="flex aspect-[12/5] items-center justify-center text-4xl font-bold" style="background: var(--hue-bg); color: var(--hue-fg)" aria-hidden="true">{s.name[0]}</span>}
               <div class="flex flex-1 flex-col p-6">
-                <a href={productPath(s.slug)} class="text-lg font-bold text-ink hover:text-accent">{s.name}</a>
+                <span class="hue-bar mb-4 h-1 w-10 rounded-full" aria-hidden="true"></span>
+                <a href={productPath(s.slug)} class="font-display text-lg font-bold text-ink hover:text-accent">{s.name}</a>
                 {s.tagline && <p class="mt-1 text-sm text-ink">{s.tagline}</p>}
                 {s.summary && <p class="mt-2 text-sm leading-relaxed text-muted">{s.summary}</p>}
                 <p class="mt-auto flex flex-wrap items-center gap-3 pt-5 text-sm">
-                  <a href={productPath(s.slug)} class="rounded-full bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-strong">Learn more</a>
+                  <a href={productPath(s.slug)} class="rounded-full px-4 py-2 font-semibold text-white shadow-md transition hover:-translate-y-0.5" style="background: var(--hue-solid)">Learn more</a>
                   {demo && <a href={demo.url} target={external(demo.url) ? '_blank' : undefined} rel={external(demo.url) ? 'noopener' : undefined} class="rounded-full border border-line px-4 py-2 font-semibold text-ink hover:border-accent" data-testid="demo">{demo.label} ↗</a>}
-                  {s.price && <span class="ml-auto font-semibold text-accent-strong">{s.price}</span>}
+                  {s.price && <span class="ml-auto font-semibold" style="color: var(--hue-fg)">{s.price}</span>}
                 </p>
               </div>
             </li>
@@ -82,10 +84,10 @@ const external = (u: string | null | undefined) => !!u && u.startsWith('https://
     )}
 
     {stats.length > 0 && (
-      <div class="mt-10 grid gap-4 rounded-2xl bg-accent p-6 text-white sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none" data-testid="stats">
+      <div class="mt-10 grid gap-4 rounded-[2rem] bg-gradient-to-br from-[#4334b8] via-[#5b4bd5] to-[#7c4dd8] p-8 text-white shadow-xl sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none" data-testid="stats">
         {stats.map((st) => (
           <div class="text-center">
-            <p class="text-4xl font-bold tabular-nums md:text-5xl" data-count={st.value}>{st.value}</p>
+            <p class="font-display text-4xl font-extrabold tabular-nums md:text-5xl" data-count={st.value}>{st.value}</p>
             <p class="mt-1 text-sm text-white/85">{st.label}</p>
           </div>
         ))}

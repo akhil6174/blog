@@ -53,7 +53,7 @@ export default function GpaCalculator() {
 
       {tab === 'sgpa' ? (
         <div class="grid gap-6 lg:grid-cols-[1fr_16rem]">
-          <div class="min-w-0 overflow-x-auto">
+          <div class="min-w-0 overflow-x-auto" style={{ overflowX: 'auto', minWidth: 0 }}>
             <table class="w-full text-sm">
               <thead class="text-left text-xs uppercase tracking-wide text-muted"><tr><th class="pb-2 pr-2">Subject</th><th class="w-20 pb-2 pr-2">Credits</th><th class="pb-2 pr-2">Grade</th><th class="w-10" /></tr></thead>
               <tbody>
@@ -82,7 +82,7 @@ export default function GpaCalculator() {
         </div>
       ) : (
         <div class="grid gap-6 lg:grid-cols-[1fr_16rem]">
-          <div class="min-w-0 overflow-x-auto">
+          <div class="min-w-0 overflow-x-auto" style={{ overflowX: 'auto', minWidth: 0 }}>
             <table class="w-full text-sm">
               <thead class="text-left text-xs uppercase tracking-wide text-muted"><tr><th class="pb-2 pr-2">Semester</th><th class="pb-2 pr-2">SGPA</th><th class="pb-2 pr-2">Credits <span class="normal-case">(optional)</span></th><th class="w-10" /></tr></thead>
               <tbody>

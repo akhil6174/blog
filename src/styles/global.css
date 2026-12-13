@@ -2,7 +2,8 @@
 @plugin "@tailwindcss/typography";
 
 /*
- * Design tokens. Brand colours (D-033, D-034): purple accent #6a5cb1 on a white page with lavender tint bands.
+ * Design tokens. Brand colours (D-033, D-034, refreshed in D-054): a stronger violet accent on white, lavender tint
+ * bands, and per-item hues (.hue-*) so tools, topics and services each get their own colour.
  * Tailwind v4 reads these from @theme and generates utilities such as bg-page, text-ink, font-serif.
  */
 @theme {
@@ -10,16 +11,18 @@
   --color-surface: #ffffff;
   --color-ink: #1f1d29;
   --color-muted: #5c596b;
-  --color-line: #e6e3ef;
-  --color-accent: #6a5cb1;
-  --color-accent-strong: #574a98;
+  --color-line: #e7e5f0;
+  --color-accent: #5b4bd5;
+  --color-accent-strong: #4334b8;
   /* Lavender washes for bands and hovers (brand tint). */
-  --color-tint: #f6f4fc;
-  --color-tint-strong: #ece8f9;
+  --color-tint: #f5f3ff;
+  --color-tint-strong: #ebe7ff;
 
   /* Self-hosted Source Serif 4 and Inter can be added later; these fallbacks render well everywhere. */
   --font-serif: "Source Serif 4", Charter, "Iowan Old Style", Georgia, serif;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Headings (D-054): Plus Jakarta Sans, self-hosted through Fontsource. */
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Consolas, "SFMono-Regular", monospace;
 
   --spacing-measure: 680px;
@@ -33,6 +36,7 @@
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
   }
+  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
   ::selection {
     background: color-mix(in srgb, var(--color-accent) 20%, transparent);
   }
@@ -248,3 +252,59 @@ html.editor-dark .tiptap mark, html.editor-dark .prose-article mark { background
 .btn-secondary { border-radius: 0.5rem; border: 1px solid var(--color-line); padding: 0.45rem 0.9rem; }
 .btn-secondary:hover { background: var(--color-page); }
 .btn-danger { border-radius: 0.5rem; background: #b42318; color: #fff; padding: 0.45rem 0.9rem; font-weight: 600; }
+
+/* ====================================================================== */
+/* Design refresh (D-054): per-item hues, lifted cards, soft hero glow.     */
+/* ====================================================================== */
+
+/* Each item can pick a hue; icon tiles, chips and accents read these variables. Text colours keep 4.5:1 on their bg. */
+.hue-violet { --hue-bg: #efecff; --hue-fg: #4334b8; --hue-solid: #5b4bd5; }
+.hue-teal   { --hue-bg: #e1f5ee; --hue-fg: #0b5c47; --hue-solid: #0b7a5e; }
+.hue-amber  { --hue-bg: #fdf0d9; --hue-fg: #7a4508; --hue-solid: #b45309; }
+.hue-rose   { --hue-bg: #fde8ef; --hue-fg: #8f1f47; --hue-solid: #be185d; }
+.hue-sky    { --hue-bg: #e3f0fd; --hue-fg: #0c4a85; --hue-solid: #2563eb; }
+.hue-green  { --hue-bg: #e7f5dd; --hue-fg: #2f5f0e; --hue-solid: #3f7212; }
+
+.icon-tile {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 0.9rem;
+  background: var(--hue-bg, var(--color-tint)); color: var(--hue-fg, var(--color-accent));
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.group:hover .icon-tile { background: var(--hue-solid, var(--color-accent)); color: #fff; transform: scale(1.05); }
+.hue-chip { background: var(--hue-bg, var(--color-tint)); color: var(--hue-fg, var(--color-accent-strong)); }
+.hue-bar { background: var(--hue-solid, var(--color-accent)); }
+
+/* Cards that sit on the page with a soft shadow and lift on hover. */
+.card-lift {
+  border: 1px solid var(--color-line); background: var(--color-surface); border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgb(31 29 41 / 4%), 0 4px 16px -6px rgb(67 52 184 / 10%);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+a.card-lift:hover, .card-lift:has(a:hover) {
+  transform: translateY(-3px); border-color: color-mix(in srgb, var(--hue-solid, var(--color-accent)) 45%, var(--color-line));
+  box-shadow: 0 2px 4px rgb(31 29 41 / 5%), 0 18px 40px -16px rgb(67 52 184 / 28%);
+}
+
+/* Primary button with a little depth. */
+.btn-hero {
+  background: var(--color-accent); color: #fff; box-shadow: 0 8px 20px -8px rgb(91 75 213 / 60%);
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.btn-hero:hover { background: var(--color-accent-strong); transform: translateY(-1px); box-shadow: 0 12px 26px -10px rgb(91 75 213 / 70%); }
+
+/* Soft colour glow behind heroes. */
+.hero-glow {
+  background:
+    radial-gradient(42rem 26rem at 88% 8%, rgb(91 75 213 / 13%), transparent 70%),
+    radial-gradient(30rem 22rem at 70% 95%, rgb(15 138 106 / 9%), transparent 70%),
+    radial-gradient(26rem 20rem at 5% 0%, rgb(217 119 6 / 8%), transparent 70%),
+    var(--color-page);
+}
+
+/* Small uppercase label above section headings. */
+.eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); }
+
+/* Gentle float for the hero collage (off for reduced motion via the base rule). */
+@keyframes float-y { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-8px) rotate(var(--r, 0deg)); } }
+.float { animation: float-y 6s ease-in-out infinite; transform: rotate(var(--r, 0deg)); }
+.float-slow { animation-duration: 8s; }

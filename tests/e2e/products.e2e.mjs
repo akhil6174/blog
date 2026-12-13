@@ -24,7 +24,7 @@ const about = (await get('/about/')).html;
 check('About has no founder name', !about.includes('Akhilendra') && !about.includes('Akhil D'));
 check('About presents AI services and solutions', about.includes('AI services and technology solutions') && about.includes('Products and free tools'));
 const home = (await get('/')).html;
-check('hero shows AI and technology positioning', home.includes('AI and technology that') && home.includes('Work with us'));
+check('hero leads with products and services for industries', home.includes('We build AI products and') && home.includes('Work with us') && home.includes('Healthcare'));
 check('footer has no founder name', !/Owned and operated by|Akhilendra Dwivedi/.test(home.split('site-footer')[1] ?? ''));
 
 // Off by default

@@ -1,6 +1,7 @@
 ---
 /**
- * Home page (static). Hero with the brand emblem, topics, featured and latest articles (pagination to /page/2/),
+ * Home page (static). Hero with a collage of real products (D-054), what we do, student tools, topics, featured and
+ * latest articles (pagination to /page/2/),
  * the latest community articles (server island, only while the community is open) and a "write with us" band.
  * Works with no articles yet (a short notice in place of the list).
  */
@@ -20,43 +21,114 @@ const pageItems = rest.slice(0, POSTS_PER_PAGE);
 const totalPages = Math.max(1, Math.ceil(rest.length / POSTS_PER_PAGE));
 const siteUrl = (Astro.site ?? new URL('https://trutiai.in/')).href;
 
-const TOPIC_INFO: Record<string, { blurb: string; icon: string }> = {
-  'web-development': { blurb: 'Frameworks, browsers and the web platform, from a first page to production.', icon: 'M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16' },
-  'developer-tools': { blurb: 'Editors, the terminal, Git and the tools that make daily work faster.', icon: 'M4 17l6-6-6-6M12 19h8' },
-  'cloud-and-hosting': { blurb: 'Deploying and running apps, with free tiers and limits spelled out.', icon: 'M17.5 19a4.5 4.5 0 1 0-1.4-8.78A6 6 0 1 0 6 16.9M7 19h10.5' },
-  'ai-for-developers': { blurb: 'Using models and AI APIs in real projects, with measured results.', icon: 'M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM9 9h6v6H9z' },
-  'careers-in-tech': { blurb: 'Interviews, portfolios, internships and learning paths for students.', icon: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 13h18' },
+const TOPIC_INFO: Record<string, { hue: string; blurb: string; icon: string }> = {
+  'web-development': { hue: 'violet', blurb: 'Frameworks, browsers and the web platform, from a first page to production.', icon: 'M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16' },
+  'developer-tools': { hue: 'sky', blurb: 'Editors, the terminal, Git and the tools that make daily work faster.', icon: 'M4 17l6-6-6-6M12 19h8' },
+  'cloud-and-hosting': { hue: 'teal', blurb: 'Deploying and running apps, with free tiers and limits spelled out.', icon: 'M17.5 19a4.5 4.5 0 1 0-1.4-8.78A6 6 0 1 0 6 16.9M7 19h10.5' },
+  'ai-for-developers': { hue: 'rose', blurb: 'Using models and AI APIs in real projects, with measured results.', icon: 'M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM9 9h6v6H9z' },
+  'careers-in-tech': { hue: 'amber', blurb: 'Interviews, portfolios, internships and learning paths for students.', icon: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 13h18' },
 };
 const counts = new Map<string, number>();
 for (const p of posts) if (p.data.category) counts.set(p.data.category, (counts.get(p.data.category) ?? 0) + 1);
 ---
 
 <BaseLayout jsonLd={[websiteJsonLd(siteUrl)]} full>
-  <section class="relative overflow-hidden border-b border-line bg-tint">
-    <svg class="pointer-events-none absolute -right-24 -top-10 hidden h-[34rem] w-[34rem] text-accent opacity-[0.07] md:block" viewBox="0 0 565 565" aria-hidden="true">
-      <g transform="translate(0 87)" fill="currentColor">
-        <path d="M 17 21 L 17 95 L 145 96 L 145 270 L 218 198 L 219 97 L 221 95 L 307 95 L 311 100 L 367 236 L 421 376 L 549 376 L 549 208 L 483 209 L 484 313 L 481 316 L 478 312 L 460 264 L 360 21 Z" />
-        <path d="M 172 292 L 170 292 L 145 317 L 146 376 L 184 375 L 217 340 Z" />
-        <path d="M 265 198 L 263 198 L 173 290 L 218 338 L 215 343 L 218 338 L 291 262 Z" />
-      </g>
-    </svg>
-    <div class="relative mx-auto max-w-6xl px-4 py-16 md:py-24">
-      <p class="font-sans text-sm font-semibold text-accent">AI services · Software · Free tools · Writing</p>
-      <h1 class="mt-4 max-w-3xl font-sans text-4xl font-bold leading-[1.1] tracking-tight text-balance md:text-6xl">
-        AI and technology that <span class="text-accent">helps people learn, build and grow.</span>
-      </h1>
-      <p class="mt-6 max-w-2xl font-serif text-lg leading-relaxed text-muted md:text-xl">{SITE.description}</p>
-      <div class="mt-8 flex flex-wrap gap-3 font-sans">
-        <a href="/contact/" class="rounded-full bg-accent px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-accent-strong">Work with us</a>
-        <a href="/students/" class="rounded-full border border-line bg-surface px-6 py-3 font-semibold text-ink transition hover:border-accent hover:text-accent">Free student tools</a>
-        <a href="/articles/" class="rounded-full border border-line bg-surface px-6 py-3 font-semibold text-ink transition hover:border-accent hover:text-accent">Read articles</a>
+  <section class="hero-glow relative overflow-hidden border-b border-line">
+    <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
+      <div>
+        <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 font-sans text-xs font-semibold text-accent-strong shadow-sm backdrop-blur">
+          <span class="h-2 w-2 rounded-full bg-[#0f8a6a]" aria-hidden="true"></span>AI products · Automation services · Made in India
+        </p>
+        <h1 class="mt-5 max-w-3xl text-4xl font-extrabold leading-[1.05] text-ink text-balance md:text-6xl">
+          We build AI products and <span class="bg-gradient-to-r from-[#5b4bd5] via-[#7c4dd8] to-[#db2777] bg-clip-text text-transparent">automate work for every industry.</span>
+        </h1>
+        <p class="mt-6 max-w-xl font-sans text-lg leading-relaxed text-muted">From hospitals and restaurants to colleges and growing businesses, TrutiAI designs, builds and runs software and AI automation that saves time and money, and stays simple to use.</p>
+        <div class="mt-8 flex flex-wrap gap-3 font-sans">
+          <a href="/contact/" class="btn-hero rounded-full px-6 py-3 font-semibold">Work with us</a>
+          <a href="/products/" class="rounded-full border border-line bg-surface px-6 py-3 font-semibold text-ink shadow-sm transition hover:border-accent hover:text-accent">Products and services</a>
+        </div>
+        <ul class="mt-8 flex flex-wrap gap-2 font-sans text-sm" aria-label="Industries we work with">
+          <li class="hue-rose hue-chip rounded-full px-3 py-1 font-semibold">Healthcare</li>
+          <li class="hue-amber hue-chip rounded-full px-3 py-1 font-semibold">Restaurants</li>
+          <li class="hue-sky hue-chip rounded-full px-3 py-1 font-semibold">Education</li>
+          <li class="hue-teal hue-chip rounded-full px-3 py-1 font-semibold">Mobility</li>
+          <li class="hue-violet hue-chip rounded-full px-3 py-1 font-semibold">Businesses and offices</li>
+        </ul>
+        <p class="mt-6 font-sans text-sm text-muted">Student? <a href="/students/" class="font-semibold text-accent hover:underline">Free tools for students →</a></p>
+      </div>
+
+      <div class="relative hidden h-[30rem] lg:block" aria-hidden="true">
+        <div class="card-lift float absolute left-0 top-2 w-[22rem] overflow-hidden" style="--r:-4deg">
+          <img src="/images/products/routealike.webp" alt="" width="1400" height="591" class="aspect-[12/5] w-full object-cover object-left-top" />
+          <div class="flex items-center justify-between px-4 py-3 font-sans text-sm"><span class="font-semibold text-ink">RouteAlike · our product</span><span class="hue-teal hue-chip rounded-full px-2.5 py-0.5 text-xs font-semibold">Live</span></div>
+        </div>
+        <div class="card-lift float float-slow absolute right-0 top-32 w-[19rem] overflow-hidden" style="--r:3deg;animation-delay:-3s">
+          <img src="/images/products/restaurant-demo.webp" alt="" width="1400" height="591" class="aspect-[12/5] w-full object-cover object-left-top" />
+          <div class="flex items-center justify-between px-4 py-3 font-sans text-sm"><span class="font-semibold text-ink">Restaurant automation</span><span class="hue-amber hue-chip rounded-full px-2.5 py-0.5 text-xs font-semibold">Service</span></div>
+        </div>
+        <div class="card-lift float hue-violet absolute bottom-4 left-8 w-64 p-5 font-sans" style="--r:2deg;animation-delay:-2s">
+          <p class="text-xs font-semibold uppercase tracking-wide text-muted">AI workflow</p>
+          <div class="mt-3 flex items-center gap-2 text-xs font-semibold">
+            <span class="hue-chip rounded-lg px-2 py-1">Read</span><span class="text-muted">→</span>
+            <span class="hue-chip rounded-lg px-2 py-1">Decide</span><span class="text-muted">→</span>
+            <span class="hue-teal hue-chip rounded-lg px-2 py-1">Done ✓</span>
+          </div>
+          <p class="mt-3 text-xs text-muted">Orders, bookings and documents handled automatically</p>
+        </div>
+        <div class="float float-slow absolute bottom-10 right-6 flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 font-sans text-sm font-semibold text-ink shadow-lg" style="--r:-2deg;animation-delay:-4s">
+          <span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0f8a6a] opacity-60"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#0f8a6a]"></span></span>
+          AI automation running
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-14 md:py-20" aria-labelledby="what-title">
+    <p class="eyebrow">What we do</p>
+    <h2 id="what-title" class="mt-2 text-3xl font-extrabold text-ink md:text-4xl">Three ways TrutiAI helps</h2>
+    <div class="mt-8 grid gap-5 md:grid-cols-3">
+      {[
+        { hue: 'violet', title: 'AI and automation services', text: 'AI assistants, automation for hospitals and restaurants, and AI built for everyday use in your organisation.', href: '/products/', cta: 'See services', icon: 'M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z' },
+        { hue: 'teal', title: 'Free tools for students', text: 'Resume and portfolio builders, a DSA tracker and calculators for attendance and grades. No sign-up.', href: '/students/', cta: 'Open the tools', icon: 'M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5' },
+        { hue: 'amber', title: 'Practical articles', text: 'Tutorials, comparisons and explainers by people who build things, checked before they go live.', href: '/articles/', cta: 'Read articles', icon: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM8 7h8M8 11h6' },
+      ].map((x) => (
+        <a href={x.href} class={`group card-lift hue-${x.hue} flex flex-col p-6 font-sans`}>
+          <span class="icon-tile h-12 w-12"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={x.icon} /></svg></span>
+          <span class="mt-5 font-display text-xl font-bold text-ink">{x.title}</span>
+          <span class="mt-2 text-sm leading-relaxed text-muted">{x.text}</span>
+          <span class="mt-auto pt-5 text-sm font-semibold" style="color: var(--hue-fg)">{x.cta} →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-y border-line bg-tint/60" aria-labelledby="tools-title">
+    <div class="mx-auto max-w-6xl px-4 py-14 font-sans">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="eyebrow">For students</p>
+          <h2 id="tools-title" class="mt-2 text-3xl font-extrabold text-ink md:text-4xl">Free tools for students</h2>
+          <p class="mt-2 text-muted">No sign-up needed. Your data stays in your browser.</p>
+        </div>
+        <a href="/students/" class="text-sm font-semibold text-accent hover:underline">All student tools →</a>
+      </div>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="home-tools">
+        {STUDENT_TOOLS.map((t) => (
+          <a href={t.href} class={`group card-lift hue-${t.hue} flex gap-4 p-5`}>
+            <span class="icon-tile h-12 w-12 shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg></span>
+            <span><span class="block font-display font-bold text-ink">{t.name}</span><span class="mt-1 block text-sm leading-relaxed text-muted">{t.short}</span></span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
 
   <section class="mx-auto max-w-6xl px-4 py-14 md:py-20" aria-labelledby="topics-title">
     <div class="flex flex-wrap items-end justify-between gap-3">
-      <h2 id="topics-title" class="font-sans text-2xl font-bold tracking-tight md:text-3xl">Browse by topic</h2>
+      <div>
+        <p class="eyebrow">Articles</p>
+        <h2 id="topics-title" class="mt-2 text-3xl font-extrabold text-ink md:text-4xl">Browse by topic</h2>
+      </div>
       <a href="/articles/" class="font-sans text-sm font-semibold text-accent hover:underline">All articles →</a>
     </div>
     <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -64,40 +136,20 @@ for (const p of posts) if (p.data.category) counts.set(p.data.category, (counts.
         const info = TOPIC_INFO[c.slug];
         const n = counts.get(c.slug) ?? 0;
         return (
-          <a href={`/articles/?category=${c.slug}`} class="group flex flex-col rounded-2xl border border-line bg-surface p-5 font-sans transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
-            <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-accent transition group-hover:bg-accent group-hover:text-white">
+          <a href={`/articles/?category=${c.slug}`} class={`group card-lift hue-${info?.hue ?? 'violet'} flex flex-col p-5 font-sans`}>
+            <span class="icon-tile h-11 w-11">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={info?.icon ?? 'M4 6h16M4 12h16M4 18h10'} /></svg>
             </span>
-            <span class="mt-4 font-semibold text-ink">{c.name}</span>
+            <span class="mt-4 font-display font-bold text-ink">{c.name}</span>
             <span class="mt-1 text-sm leading-relaxed text-muted">{info?.blurb}</span>
-            {n > 0 && <span class="mt-3 text-xs font-medium text-accent">{n} {n === 1 ? 'article' : 'articles'}</span>}
+            {n > 0 && <span class="mt-3 text-xs font-semibold" style="color: var(--hue-fg)">{n} {n === 1 ? 'article' : 'articles'}</span>}
           </a>
         );
       })}
     </div>
   </section>
 
-  <section class="border-y border-line bg-tint" aria-labelledby="tools-title">
-    <div class="mx-auto max-w-6xl px-4 py-12 font-sans">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 id="tools-title" class="text-2xl font-bold tracking-tight md:text-3xl">Free tools for students</h2>
-          <p class="mt-1 text-muted">No sign-up needed. Your data stays in your browser.</p>
-        </div>
-        <a href="/students/" class="text-sm font-semibold text-accent hover:underline">All student tools →</a>
-      </div>
-      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="home-tools">
-        {STUDENT_TOOLS.map((t) => (
-          <a href={t.href} class="group flex gap-4 rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
-            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tint text-accent group-hover:bg-accent group-hover:text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg></span>
-            <span><span class="block font-semibold text-ink">{t.name}</span><span class="mt-1 block text-sm text-muted">{t.short}</span></span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <div class="mx-auto max-w-6xl px-4 pb-16 pt-14">
+  <div class="mx-auto max-w-6xl px-4 pb-16 pt-4">
     {featured ? (
       <>
         <section aria-labelledby="featured-title" class="rounded-3xl border border-line bg-surface p-6 md:p-10">
@@ -118,13 +170,17 @@ for (const p of posts) if (p.data.category) counts.set(p.data.category, (counts.
     )}
   </div>
 
-  <section class="bg-accent">
-    <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 font-sans text-white md:flex-row md:items-center md:justify-between">
-      <div class="max-w-2xl">
-        <h2 class="text-2xl font-bold tracking-tight md:text-3xl">Have something you built and want to explain?</h2>
-        <p class="mt-2 text-white/85">Sign in with Google, write in a clean editor, and every article is checked before it goes live: automatic checks first, and an editor reviews anything that needs a closer look.</p>
+  <section class="px-4 pb-16">
+    <div class="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#4334b8] via-[#5b4bd5] to-[#7c4dd8] px-6 py-12 font-sans text-white shadow-xl md:px-12">
+      <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-20 right-40 h-48 w-48 rounded-full bg-[#db2777]/25" aria-hidden="true"></div>
+      <div class="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="text-3xl font-extrabold md:text-4xl">Have something you built and want to explain?</h2>
+          <p class="mt-3 text-white/85">Sign in with Google, write in a clean editor, and every article is checked before it goes live: automatic checks first, and an editor reviews anything that needs a closer look.</p>
+        </div>
+        <a href="/signin/?next=/write/" class="shrink-0 rounded-full bg-white px-7 py-3.5 font-semibold text-accent-strong shadow-lg transition hover:-translate-y-0.5 hover:bg-tint">Start writing</a>
       </div>
-      <a href="/signin/?next=/write/" class="shrink-0 rounded-full bg-white px-6 py-3 font-semibold text-accent-strong transition hover:bg-tint">Start writing</a>
     </div>
   </section>
 </BaseLayout>
