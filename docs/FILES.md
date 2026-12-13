@@ -363,3 +363,11 @@ Every file in the repository (generated folders excluded) with what it does. Upd
 | `../Tech Blog Build Plan v2.md` / `.docx` | The complete plan: architecture, roadmap, AdSense playbook, moderation design, costs |
 | `../assets/architecture.png` | The architecture diagram used in the plan |
 | `../.claude/launch.json` | Launch file for the Claude desktop app when the session is opened at the `Blog` folder; runs this project's `preview`/`dev` scripts via `npm --prefix tech-blog` |
+- `src/lib/certificates.ts` — certificates: codes, list, issue, revoke, delete, long date format (D-055).
+- `src/pages/api/admin/certificates.ts` — admin API: issue, revoke, delete certificates.
+- `src/pages/admin/certificates.astro` — admin page to issue and manage certificates.
+- `src/pages/certificates/[code].astro` — public certificate page with verification, PDF download and LinkedIn link.
+- `src/pages/verify.astro` — look up a certificate by its ID.
+- `drizzle/0018_certificates.sql` — creates the certificates table.
+- `tests/e2e/certificates.e2e.mjs` — end-to-end test for certificates.
+

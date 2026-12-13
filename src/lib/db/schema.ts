@@ -578,4 +578,28 @@ export const offerings = sqliteTable(
   (t) => [uniqueIndex('offerings_slug_idx').on(t.slug), index('offerings_kind_idx').on(t.kind, t.published, t.sort)],
 );
 
-export const schema = { user, session, account, verification, posts, postRevisions, postStats, raises, tags, postTags, comments, reports, moderationLog, auditLog, settings, bookmarks, notifications, competitions, competitionEntries, rewards, applications, internCodes, colleges, dsaProgress, people, notices, noticeReplies, events, toolUsage, offerings };
+// ---------- Certificates (src/lib/certificates.ts, D-055) ----------
+/** Certificates for interns and campus ambassadors. Public at /certificates/<code>/, which also verifies them. */
+export const certificates = sqliteTable(
+  'certificates',
+  {
+    /** Public code such as TAI-INT-26-7KQ4X9; also the URL. */
+    code: text('code').primaryKey(),
+    kind: text('kind', { enum: ['intern', 'ambassador'] }).notNull(),
+    name: text('name').notNull(),
+    college: text('college'),
+    /** e.g. "AI Intern" or "Campus Ambassador". */
+    role: text('role').notNull(),
+    /** Free text such as "June – August 2026". */
+    period: text('period').notNull(),
+    /** Optional line of what they did, e.g. "Built an AI resume screener". */
+    details: text('details'),
+    /** Issue date as YYYY-MM-DD. */
+    issuedOn: text('issued_on').notNull(),
+    revoked: integer('revoked', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(now),
+  },
+  (t) => [index('certificates_kind_idx').on(t.kind, t.createdAt)],
+);
+
+export const schema = { user, session, account, verification, posts, postRevisions, postStats, raises, tags, postTags, comments, reports, moderationLog, auditLog, settings, bookmarks, notifications, competitions, competitionEntries, rewards, applications, internCodes, colleges, dsaProgress, people, notices, noticeReplies, events, toolUsage, offerings, certificates };

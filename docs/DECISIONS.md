@@ -403,3 +403,6 @@ Format: context (the situation), decision (what we do), consequences (what it co
 
 ## D-054 — Design refresh: clean and colourful (13 Dec 2026)
 Owner found the old flat lavender look unattractive and chose direction B of three (dark tech, clean colourful, warm student). Light pages stay for readability and AdSense; colour comes from per-item hues, shadows, gradient accents on headings and a product collage in the hero. Fonts are self-hosted through @fontsource-variable (no Google Fonts request, no extra privacy notice). All hue text colours keep 4.5:1 contrast.
+
+## D-055 — Certificates on the site, verified by URL (13 Dec 2026)
+Owner chose website certificates over template files, signed "TrutiAI Team" (no personal name). Each certificate is a D1 row with a random public code; its page is the proof (QR code points to it) and revoking changes the page. The PDF is made by the visitor's browser (print to PDF with an A4 landscape @page), so the Worker does no PDF work and stays inside the free CPU limit. Rejected: server-side PDF generation (CPU, bundle size) and editable Word templates (no verification).

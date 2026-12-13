@@ -5,6 +5,13 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-13 — Certificates for interns and campus ambassadors (D-055)
+- /admin/certificates: issue an Internship or Campus Ambassador certificate (name, role, college, period, one line of work, date), optionally filled from the People page; copy link, revoke / make valid, delete.
+- /certificates/<code>/: the certificate (A4 landscape, scales on phones), "Verified" or "Not valid" banner, Download PDF (browser print, one A4 page), Copy link, Add to LinkedIn. QR code drawn server-side with uqr. noindex.
+- /verify/: type a certificate ID to check it. Codes look like TAI-INT-26-7KQ4X9 / TAI-CA-26-7KQ4X9.
+- New table `certificates` (migration 0018). Test: tests/e2e/certificates.e2e.mjs (24 checks).
+
+
 ### 2026-12-13 — Design refresh (D-054)
 - New look, direction B "clean and colourful": stronger violet accent (#5b4bd5), self-hosted Plus Jakarta Sans headings and Inter body (Fontsource), soft hero glow, lifted cards with shadows, per-item colours (.hue-* in global.css) for tools, topics and services.
 - Home: hero now leads with products and services for industries (healthcare, restaurants, education, mobility, businesses), a collage of RouteAlike, the restaurant demo and an AI workflow card; students get a small secondary link. Also a "What we do" band, colourful tool and topic cards, gradient writing band.
