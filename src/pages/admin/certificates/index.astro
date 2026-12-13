@@ -48,7 +48,6 @@ const forms: (Certificate | null)[] = [null, ...certs];
             <label class="grid gap-1"><span class="font-semibold">Start date</span><input name="startOn" type="date" required value={c?.startOn ?? ''} class={field} /></label>
             <label class="grid gap-1"><span class="font-semibold">Completion date</span><input name="endOn" type="date" required value={c?.endOn ?? ''} class={field} /></label>
           </div>
-          <label class="grid gap-1"><span class="font-semibold">What they did <span class="font-normal text-muted">(optional, one line)</span></span><input name="details" maxlength="160" value={c?.details ?? ''} placeholder="Built an AI resume screener with Python and open-source models" class={field} /></label>
           <label class="grid gap-1 sm:max-w-xs"><span class="font-semibold">Date of issue</span><input name="issuedOn" type="date" required value={c?.issuedOn ?? today} class={field} /></label>
           <div><button class="rounded bg-accent px-4 py-2 font-semibold text-white">{c ? 'Save changes' : 'Issue certificate'}</button></div>
         </form>

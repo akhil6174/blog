@@ -5,6 +5,12 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-13 — Certificate layout simplified
+- Removed the details strip (institution, role, dates were printed twice) and the "what they did" line; the statement now carries them once and the content is centred. The admin form no longer asks for "what they did".
+- Fix: printing no longer adds a blank second page.
+- Closing line now reads: "We appreciate the commitment and contributions made during the internship and wish success in future endeavours." (ambassadors: "during the Campus Ambassador programme").
+
+
 ### 2026-12-13 — Certificates: owner-only access and public verification (D-056)
 - Certificate design: dates as "20 November 2026 to 20 December 2026"; statement "has successfully completed an internship at TrutiAI as a [Role] from [Start] to [End]."; specific roles (plain "Intern" refused, suggestions in the admin form); signatory "Akhilendra Dwivedi, Internship Coordinator, For TrutiAI"; larger, readable seal; a details strip (institution, role, start, completion) fills the empty space; QR code larger with a white quiet zone, pointing to /verify/<ID>/.
 - Ownership: every certificate has the owner's registered email (never shown publicly) and is linked to their account. /me/certificates/<ID>/ shows the full certificate and Download PDF ONLY to the signed-in account whose verified email matches (checked on the server on every request; others get 403, visitors are sent to sign in, unverified accounts are refused).
