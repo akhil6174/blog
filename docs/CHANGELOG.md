@@ -5,6 +5,11 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-15 — GATE CSE practice
+- New /students/gate-cse/ lists 10 GATE CSE subjects; each /students/gate-cse/<subject>/ shows all 500 questions by topic with a "Show answer" toggle. Questions without an answer are listed last (currently only Computer Networks Q300).
+- Pages are static (built at deploy), no JavaScript. Data is in src/data/gate/, made by scripts/gate-import.mjs.
+- Added to the Students tools list.
+
 ### 2026-12-13 — Certificate layout simplified
 - Removed the details strip (institution, role, dates were printed twice) and the "what they did" line; the statement now carries them once and the content is centred. The admin form no longer asks for "what they did".
 - Fix: printing no longer adds a blank second page.

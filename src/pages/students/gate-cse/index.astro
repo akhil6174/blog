@@ -1,0 +1,29 @@
+---
+/** /students/gate-cse/ : list of GATE CSE subjects, each with 500 practice questions (data from src/data/gate, built by scripts/gate-import.mjs). */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { breadcrumbJsonLd } from '../../../lib/seo';
+import subjects from '../../../data/gate/index.json';
+
+const siteUrl = (Astro.site ?? new URL('https://trutiai.in/')).href;
+const hues = ['violet', 'teal', 'amber', 'rose', 'sky', 'green'];
+const total = subjects.reduce((s, x) => s + x.count, 0);
+const jsonLd = [breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Students', url: `${siteUrl}students/` }, { name: 'GATE CSE practice', url: `${siteUrl}students/gate-cse/` }])];
+---
+
+<BaseLayout title="GATE CSE Practice Questions with Answers (All Subjects)" description={`${total.toLocaleString('en-IN')} free GATE CSE practice questions across ${subjects.length} subjects: OS, DBMS, TOC, compilers, networks, digital logic, maths, data structures, algorithms and COA, with answers.`} jsonLd={jsonLd}>
+  <nav aria-label="Breadcrumb" class="font-sans text-sm text-muted"><a href="/students/" class="hover:text-accent">Students</a> <span aria-hidden="true">/</span> <span class="text-ink">GATE CSE practice</span></nav>
+  <header class="mt-3 max-w-3xl">
+    <h1 class="font-sans text-3xl font-bold leading-tight tracking-tight md:text-4xl">GATE CSE practice questions</h1>
+    <p class="mt-3 font-serif text-lg text-muted">{total.toLocaleString('en-IN')} questions in GATE format (MCQ, MSQ and NAT), 500 per subject, grouped by topic. Try each one, then open the answer.</p>
+  </header>
+  <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="gate-subjects">
+    {subjects.map((s, i) => (
+      <a href={`/students/gate-cse/${s.slug}/`} class={`card-lift hue-${hues[i % hues.length]} flex flex-col p-6 font-sans`}>
+        <span class="hue-bar"></span>
+        <span class="mt-3 text-lg font-bold">{s.name}</span>
+        <span class="mt-1 text-sm text-muted">{s.count} questions · {s.topics} topics</span>
+        <span class="mt-4 text-sm font-semibold text-accent">Practise →</span>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

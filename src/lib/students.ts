@@ -7,4 +7,5 @@ export const STUDENT_TOOLS = [
   { href: '/students/attendance-calculator/', hue: 'teal', name: 'Attendance calculator', short: 'How many classes you can miss at 75%, or must attend to recover.', icon: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 15l2 2 4-4' },
   { href: '/students/cgpa-calculator/', hue: 'amber', name: 'SGPA and CGPA calculator', short: 'Credit-weighted SGPA for a semester and CGPA across semesters.', icon: 'M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6' },
   { href: '/students/cgpa-to-percentage/', hue: 'green', name: 'CGPA to percentage', short: 'Convert your CGPA with your university’s formula.', icon: 'M19 5 5 19M7.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM16.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z' },
+  { href: '/students/gate-cse/', hue: 'violet', name: 'GATE CSE practice', short: '5,000 practice questions across 10 GATE CSE subjects, with answers.', icon: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M8 7h8M8 11h6' },
 ] as const;
