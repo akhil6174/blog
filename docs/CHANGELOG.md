@@ -5,6 +5,10 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-15 — Account menu scrolls
+
+- The account menu (hover on your profile picture) now scrolls inside itself when it is taller than the screen, so the lower admin links and Sign out are reachable.
+
 ### 2026-12-15 — Admin GATE CSE users; tap-to-choose profile fields
 
 - New `/admin/gate/`: enrolled candidates, subject enrolments and questions solved, a per-subject table, and every enrolled user with their subjects and solved counts (search by name or email). Linked from the dashboard and the account menu.
