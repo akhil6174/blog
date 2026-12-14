@@ -37,6 +37,7 @@ if (amb && profile && profile.college !== amb.college) {
 const months = lastMonths(12);
 const ambSeries = amb ? months.map((key) => ({ key, label: monthShort(key), value: amb.byMonth.get(key) ?? 0 })) : [];
 const colleges = await collegeNames();
+const INTERESTS = ['Python', 'Java', 'C / C++', 'JavaScript', 'Web development', 'App development', 'Data structures & algorithms', 'Machine learning', 'Generative AI', 'Data science', 'Cloud', 'DevOps', 'Cybersecurity', 'Databases', 'UI / UX design', 'GATE preparation', 'Competitive programming', 'Placements', 'Open source', 'Startups'];
 const photo = profile?.image ?? user.image;
 const dsa = await getProgress(user.id);
 const dsaTimes = dsa.filter((p) => p.solvedAt).map((p) => p.solvedAt!);
@@ -261,9 +262,32 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
         </div>
         <label class="grid gap-1"><span class="font-semibold">Name</span><input name="name" required minlength="2" maxlength="60" value={profile?.name ?? user.name} class="rounded border border-line bg-page px-3 py-2" /></label>
         <label class="grid gap-1"><span class="font-semibold">Short bio</span><textarea name="bio" maxlength="300" rows="3" class="rounded border border-line bg-page px-3 py-2" placeholder="What you work on and write about, in one or two sentences.">{profile?.bio ?? ''}</textarea></label>
-        <label class="grid gap-1"><span class="font-semibold">College <span class="font-normal text-muted">{amb ? '(set by your ambassador role)' : '(optional; pick from the list so your college’s ambassador counts you)'}</span></span><input name="college" maxlength="100" list="college-list" value={profile?.college ?? ''} readonly={!!amb} class="rounded border border-line bg-page px-3 py-2" data-testid="college" /></label>
-        <datalist id="college-list">{colleges.map((c) => <option value={c} />)}</datalist>
-        <label class="grid gap-1"><span class="font-semibold">Interests <span class="font-normal text-muted">(comma-separated, up to 8)</span></span><input name="interests" maxlength="200" value={profile?.interests ?? ''} class="rounded border border-line bg-page px-3 py-2" placeholder="Python, RAG, web development" /></label>
+        <div class="grid gap-1">
+          <span class="font-semibold">College <span class="font-normal text-muted">{amb ? '(set by your ambassador role)' : '(optional; tap your college so your college’s ambassador counts you)'}</span></span>
+          <input type="hidden" name="college" id="college-value" value={profile?.college ?? ''} data-testid="college" />
+          {amb ? <p class="rounded border border-line bg-page px-3 py-2">{profile?.college}</p> : (
+            <div class="grid gap-2" data-testid="college-picker">
+              <p class="text-sm">Selected: <strong id="college-chosen">{profile?.college || 'none'}</strong> <button type="button" id="college-clear" class:list={['ml-2 text-xs text-muted underline', !profile?.college && 'hidden']}>Clear</button></p>
+              <input type="search" id="college-search" placeholder="Search colleges" class="rounded border border-line bg-page px-3 py-2" aria-label="Search colleges" />
+              <div id="college-options" class="flex max-h-56 flex-wrap gap-2 overflow-y-auto rounded border border-line bg-page p-2">
+                {colleges.map((c) => <button type="button" data-college={c} class:list={['college-opt rounded-full border px-3 py-1 text-left text-xs', c === profile?.college ? 'border-accent bg-accent text-white' : 'border-line hover:border-accent']}>{c}</button>)}
+                <p id="college-none" class="hidden px-1 text-xs text-muted">Not in the list? <button type="button" id="college-use" class="font-semibold text-accent underline">Use “<span></span>”</button></p>
+              </div>
+            </div>
+          )}
+        </div>
+        <div class="grid gap-1">
+          <span class="font-semibold">Interests <span class="font-normal text-muted">(tap up to 8)</span></span>
+          <input type="hidden" name="interests" id="interests-value" value={profile?.interests ?? ''} />
+          <div id="interest-options" class="flex flex-wrap gap-2" data-testid="interest-picker">
+            {[...new Set([...INTERESTS, ...(profile?.interests ?? '').split(',').map((x) => x.trim()).filter(Boolean)])].map((t) => {
+              const on = (profile?.interests ?? '').split(',').map((x) => x.trim().toLowerCase()).includes(t.toLowerCase());
+              return <button type="button" data-interest={t} aria-pressed={on ? 'true' : 'false'} class:list={['interest-opt rounded-full border px-3 py-1 text-xs', on ? 'border-accent bg-accent text-white' : 'border-line hover:border-accent']}>{t}</button>;
+            })}
+          </div>
+          <div class="flex gap-2"><input id="interest-new" maxlength="30" placeholder="Add your own" class="w-48 rounded border border-line bg-page px-3 py-1.5" /><button type="button" id="interest-add" class="rounded border border-line px-3 py-1.5">Add</button></div>
+          <span id="interest-msg" class="text-xs text-muted"></span>
+        </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="grid gap-1"><span class="font-semibold">GitHub</span><input name="github" maxlength="200" value={profile?.github ?? ''} class="rounded border border-line bg-page px-3 py-2" placeholder="username or github.com/username" data-testid="github" /></label>
           <label class="grid gap-1"><span class="font-semibold">LinkedIn</span><input name="linkedin" maxlength="200" value={profile?.linkedin ?? ''} class="rounded border border-line bg-page px-3 py-2" placeholder="linkedin.com/in/your-name" data-testid="linkedin" /></label>
@@ -291,6 +315,50 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
       if (!r.ok) { say(d.error || 'Could not do that.', true); b.disabled = false; return; }
       say(d.message || 'Done.'); setTimeout(() => location.reload(), 500);
     }));
+    // College and interests pickers: tap to choose; the hidden inputs hold what is saved.
+    const cVal = document.getElementById('college-value');
+    const cSearch = document.getElementById('college-search');
+    if (cSearch) {
+      const opts = [...document.querySelectorAll('.college-opt')];
+      const none = document.getElementById('college-none');
+      const pick = (name) => {
+        cVal.value = name;
+        document.getElementById('college-chosen').textContent = name || 'none';
+        document.getElementById('college-clear').classList.toggle('hidden', !name);
+        opts.forEach((o) => { const on = o.dataset.college === name; o.classList.toggle('bg-accent', on); o.classList.toggle('text-white', on); o.classList.toggle('border-accent', on); o.classList.toggle('border-line', !on); });
+      };
+      opts.forEach((o) => o.addEventListener('click', () => pick(o.dataset.college)));
+      document.getElementById('college-clear').addEventListener('click', () => pick(''));
+      cSearch.addEventListener('input', () => {
+        const t = cSearch.value.trim().toLowerCase();
+        let shown = 0;
+        opts.forEach((o) => { const m = !t || o.dataset.college.toLowerCase().includes(t); o.hidden = !m; if (m) shown++; });
+        none.classList.toggle('hidden', !t || shown > 0);
+        none.querySelector('span').textContent = cSearch.value.trim();
+      });
+      document.getElementById('college-use').addEventListener('click', () => pick(cSearch.value.trim().slice(0, 100)));
+    }
+    const iVal = document.getElementById('interests-value');
+    const iMsg = document.getElementById('interest-msg');
+    const iBox = document.getElementById('interest-options');
+    const chosen = () => [...iBox.querySelectorAll('.interest-opt[aria-pressed="true"]')].map((b) => b.dataset.interest);
+    const sync = () => { iVal.value = chosen().join(', '); iMsg.textContent = `${chosen().length} of 8 chosen`; };
+    const setOn = (b, on) => { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('bg-accent', on); b.classList.toggle('text-white', on); b.classList.toggle('border-accent', on); b.classList.toggle('border-line', !on); };
+    iBox.addEventListener('click', (e) => {
+      const b = e.target.closest('.interest-opt'); if (!b) return;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      if (on && chosen().length >= 8) { iMsg.textContent = 'You can choose up to 8. Untick one first.'; return; }
+      setOn(b, on); sync();
+    });
+    const addOwn = () => {
+      const inp = document.getElementById('interest-new'); const t = inp.value.trim().replace(/,/g, ' ').slice(0, 30); if (!t) return;
+      let b = [...iBox.querySelectorAll('.interest-opt')].find((x) => x.dataset.interest.toLowerCase() === t.toLowerCase());
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.interest = t; b.textContent = t; b.className = 'interest-opt rounded-full border border-line px-3 py-1 text-xs hover:border-accent'; b.setAttribute('aria-pressed', 'false'); iBox.append(b); }
+      if (b.getAttribute('aria-pressed') !== 'true') { if (chosen().length >= 8) { iMsg.textContent = 'You can choose up to 8. Untick one first.'; return; } setOn(b, true); }
+      inp.value = ''; sync();
+    };
+    document.getElementById('interest-add').addEventListener('click', addOwn);
+    document.getElementById('interest-new').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addOwn(); } });
     // Profile photo: crop to a centred square, shrink to 400 px, upload, then save with the profile.
     const photoValue = document.getElementById('photo-value');
     const photoMsg = document.getElementById('photo-msg');

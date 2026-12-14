@@ -5,6 +5,11 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-15 — Admin GATE CSE users; tap-to-choose profile fields
+
+- New `/admin/gate/`: enrolled candidates, subject enrolments and questions solved, a per-subject table, and every enrolled user with their subjects and solved counts (search by name or email). Linked from the dashboard and the account menu.
+- Profile: College is now a searchable list of tappable college buttons (with "use what I typed" if it is missing) instead of a dropdown; Interests are tappable chips (20 common ones plus your own, up to 8). Interests limit raised to 300 characters on the server.
+
 ### 2026-12-15 — GATE CSE practice: solve, check and track (D-057)
 
 - Subject pages are now interactive: a topic bar, "One by one" or "All in topic" views, MCQ options to tick (radio), MSQ tick boxes, NAT number box, "Check answer" and "Show answer".

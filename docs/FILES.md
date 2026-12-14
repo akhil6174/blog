@@ -229,6 +229,7 @@ Every file in the repository (generated folders excluded) with what it does. Upd
 | `src/pages/students/gate-cse/index.astro` | GATE CSE practice: list of subjects |
 | `src/pages/students/gate-cse/[subject].astro` | One subject's practice page (renders GatePractice) |
 | `src/islands/students/GatePractice.tsx` | GATE subject island: topic bar, two views, answer checking, enroll and solved flags |
+| `src/pages/admin/gate.astro` | Admin: GATE CSE enrolled candidates, per-subject enrolments and solved counts |
 | `src/lib/gate.ts` | GATE enrolment and solved-question storage |
 | `src/pages/api/me/gate.ts` | GATE progress API (GET state/summary, POST enroll/set) |
 | `drizzle/0020_gate.sql` | Migration: gate_enrollments and gate_progress tables |

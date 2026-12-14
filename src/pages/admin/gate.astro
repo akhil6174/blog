@@ -1,0 +1,99 @@
+---
+/**
+ * /admin/gate : GATE CSE practice users (admin only, via middleware) (D-057). Totals, enrolments and solved
+ * questions per subject, and every enrolled user with their subjects and solved counts. Search by name or email.
+ */
+import { eq, sql } from 'drizzle-orm';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { db, gateEnrollments, gateProgress, user } from '../../lib/db';
+import subjects from '../../data/gate/index.json';
+
+export const prerender = false;
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim().toLowerCase().slice(0, 80);
+const d = db();
+const enrols = await d
+  .select({ userId: gateEnrollments.userId, subject: gateEnrollments.subject, createdAt: gateEnrollments.createdAt, name: user.name, email: user.email, handle: user.handle })
+  .from(gateEnrollments).innerJoin(user, eq(user.id, gateEnrollments.userId));
+const solvedRows = await d
+  .select({ userId: gateProgress.userId, subject: gateProgress.subject, n: sql<number>`count(*)`, last: sql<number>`max(${gateProgress.solvedAt})` })
+  .from(gateProgress).groupBy(gateProgress.userId, gateProgress.subject);
+const solved = new Map(solvedRows.map((r) => [`${r.userId}|${r.subject}`, { n: Number(r.n), last: Number(r.last) }]));
+const nameOf = new Map(subjects.map((s) => [s.slug, s.name]));
+const total = new Map(subjects.map((s) => [s.slug, s.count]));
+
+type U = { id: string; name: string; email: string; handle: string | null; first: Date; last: number; subjects: { slug: string; solved: number }[] };
+const users = new Map<string, U>();
+for (const e of enrols) {
+  const u = users.get(e.userId) ?? { id: e.userId, name: e.name, email: e.email, handle: e.handle, first: e.createdAt, last: 0, subjects: [] };
+  const s = solved.get(`${e.userId}|${e.subject}`);
+  u.subjects.push({ slug: e.subject, solved: s?.n ?? 0 });
+  if (e.createdAt < u.first) u.first = e.createdAt;
+  if (s && s.last > u.last) u.last = s.last;
+  users.set(e.userId, u);
+}
+let rows = [...users.values()].sort((a, b) => b.last - a.last || +b.first - +a.first);
+if (q) rows = rows.filter((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+const perSubject = subjects.map((s) => {
+  const es = enrols.filter((e) => e.subject === s.slug);
+  return { ...s, enrolled: es.length, solved: es.reduce((a, e) => a + (solved.get(`${e.userId}|${s.slug}`)?.n ?? 0), 0) };
+});
+const totalSolved = perSubject.reduce((a, s) => a + s.solved, 0);
+const fmt = (x: Date | number) => new Date(x).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<BaseLayout title="GATE CSE users" description="GATE CSE practice enrolments and progress." noindex wide>
+  <div class="mx-auto max-w-5xl py-8 font-sans">
+    <p class="text-sm"><a href="/admin/" class="text-muted underline">← Editor dashboard</a></p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight">GATE CSE users</h1>
+    <p class="text-sm text-muted">Students who enrolled in a GATE CSE practice subject, and how many questions they marked solved.</p>
+
+    <section class="mt-6 grid gap-3 sm:grid-cols-3" aria-label="Totals" data-testid="gate-totals">
+      {[['Enrolled candidates', users.size], ['Subject enrolments', enrols.length], ['Questions solved', totalSolved]].map(([k, v]) => (
+        <div class="rounded-xl border border-line bg-surface p-4"><p class="text-2xl font-bold tabular-nums">{Number(v).toLocaleString('en-IN')}</p><p class="text-xs text-muted">{k}</p></div>
+      ))}
+    </section>
+
+    <h2 class="mt-8 text-lg font-bold">By subject</h2>
+    <div class="mt-2 overflow-x-auto rounded-xl border border-line bg-surface">
+      <table class="w-full text-left text-sm" data-testid="gate-subjects">
+        <thead class="text-xs text-muted"><tr><th class="px-4 py-2">Subject</th><th class="px-4 py-2 text-right">Enrolled</th><th class="px-4 py-2 text-right">Questions solved</th><th class="px-4 py-2 text-right">Average solved</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {perSubject.map((s) => (
+            <tr>
+              <td class="px-4 py-2"><a href={`/students/gate-cse/${s.slug}/`} target="_blank" class="hover:underline">{s.name}</a></td>
+              <td class="px-4 py-2 text-right font-semibold tabular-nums">{s.enrolled}</td>
+              <td class="px-4 py-2 text-right tabular-nums">{s.solved}</td>
+              <td class="px-4 py-2 text-right tabular-nums text-muted">{s.enrolled ? `${Math.round(s.solved / s.enrolled)} of ${s.count}` : '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="mt-8 text-lg font-bold">Candidates</h2>
+    <form method="get" class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+      <input name="q" value={q} placeholder="Search name or email" class="w-72 rounded border border-line px-3 py-1.5" />
+      <button class="rounded border border-line px-3 py-1.5">Search</button>
+      {q && <a href="?" class="text-muted underline">Clear</a>}
+    </form>
+    {rows.length === 0 ? <p class="mt-4 text-sm text-muted">{users.size === 0 ? 'Nobody has enrolled yet.' : 'Nothing matches.'}</p> : (
+      <div class="mt-3 overflow-x-auto rounded-xl border border-line bg-surface">
+        <table class="w-full text-left text-sm" data-testid="gate-users">
+          <thead class="text-xs text-muted"><tr><th class="px-4 py-2">Name</th><th class="px-4 py-2">Email</th><th class="px-4 py-2">Subjects (solved)</th><th class="px-4 py-2">Enrolled</th><th class="px-4 py-2">Last solved</th></tr></thead>
+          <tbody class="divide-y divide-line">
+            {rows.map((u) => (
+              <tr>
+                <td class="px-4 py-2">{u.handle ? <a href={`/writer/${u.handle}/`} target="_blank" class="hover:underline">{u.name}</a> : u.name}</td>
+                <td class="px-4 py-2 text-muted">{u.email}</td>
+                <td class="px-4 py-2">{u.subjects.map((s) => <span class="mr-1 mb-1 inline-block rounded-full bg-tint px-2 py-0.5 text-xs">{nameOf.get(s.slug) ?? s.slug} · {s.solved}/{total.get(s.slug) ?? '?'}</span>)}</td>
+                <td class="whitespace-nowrap px-4 py-2 text-muted">{fmt(u.first)}</td>
+                <td class="whitespace-nowrap px-4 py-2 text-muted">{u.last ? fmt(u.last) : '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+</BaseLayout>

@@ -32,7 +32,7 @@ const Profile = z.object({
   bio: z.string().trim().max(300).default(''),
   website: z.union([z.literal(''), z.string().trim().max(200).regex(/^https:\/\/[^\s]+$/, 'Website must start with https://')]).default(''),
   college: z.string().trim().max(100).default(''),
-  interests: z.string().trim().max(200).default(''),
+  interests: z.string().trim().max(300).default(''),
   github: z.string().trim().max(200).default(''),
   linkedin: z.string().trim().max(200).default(''),
   /** Uploaded photo path; undefined leaves the photo as it is. */
