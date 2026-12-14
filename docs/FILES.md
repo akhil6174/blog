@@ -227,7 +227,11 @@ Every file in the repository (generated folders excluded) with what it does. Upd
 | `src/lib/students.ts` | The list of student tools (hub, side panel) |
 | `src/lib/seo.ts` | Also: FAQ and web-tool structured data helpers |
 | `src/pages/students/gate-cse/index.astro` | GATE CSE practice: list of subjects |
-| `src/pages/students/gate-cse/[subject].astro` | One subject's 500 questions by topic; unanswered questions last |
+| `src/pages/students/gate-cse/[subject].astro` | One subject's practice page (renders GatePractice) |
+| `src/islands/students/GatePractice.tsx` | GATE subject island: topic bar, two views, answer checking, enroll and solved flags |
+| `src/lib/gate.ts` | GATE enrolment and solved-question storage |
+| `src/pages/api/me/gate.ts` | GATE progress API (GET state/summary, POST enroll/set) |
+| `drizzle/0020_gate.sql` | Migration: gate_enrollments and gate_progress tables |
 | `src/data/gate/*.json` | GATE questions and answers per subject, plus index.json (generated) |
 | `scripts/gate-import.mjs` | Rebuilds src/data/gate from the question Markdown and answer JSON files: `node scripts/gate-import.mjs <questionsDir> <answersDir>` |
 | `src/components/students/ToolPage.astro` | Shared frame for tool pages: breadcrumb, intro, tool, explanation, FAQs, other tools |

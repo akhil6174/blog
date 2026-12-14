@@ -5,6 +5,12 @@ Add entries under **Unreleased** with the date; cut a version when a phase compl
 
 ## [Unreleased]
 
+### 2026-12-15 — GATE CSE practice: solve, check and track (D-057)
+
+- Subject pages are now interactive: a topic bar, "One by one" or "All in topic" views, MCQ options to tick (radio), MSQ tick boxes, NAT number box, "Check answer" and "Show answer".
+- Enroll per subject (sign-in needed). Each question has an Unsolved / Solved button; a correct check marks it solved. Progress shows on the subject page and the subject list.
+- New tables `gate_enrollments`, `gate_progress` (migration 0020_gate), API `/api/me/gate`. Import script now outputs options and an answer key; topic letter prefixes removed so duplicate topics merge.
+
 ### 2026-12-15 — GATE CSE practice
 - New /students/gate-cse/ lists 10 GATE CSE subjects; each /students/gate-cse/<subject>/ shows all 500 questions by topic with a "Show answer" toggle. Questions without an answer are listed last (currently only Computer Networks Q300).
 - Pages are static (built at deploy), no JavaScript. Data is in src/data/gate/, made by scripts/gate-import.mjs.

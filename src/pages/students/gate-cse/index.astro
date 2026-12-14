@@ -22,8 +22,18 @@ const jsonLd = [breadcrumbJsonLd([{ name: 'Home', url: siteUrl }, { name: 'Stude
         <span class="hue-bar"></span>
         <span class="mt-3 text-lg font-bold">{s.name}</span>
         <span class="mt-1 text-sm text-muted">{s.count} questions · {s.topics} topics</span>
+        <span class="mt-1 hidden text-sm font-semibold text-emerald-700" data-gate-progress={s.slug}></span>
         <span class="mt-4 text-sm font-semibold text-accent">Practise →</span>
       </a>
     ))}
   </div>
+  <script>
+    // Enrolled subjects show "x of 500 solved" (signed-out visitors get a 401 and see nothing extra).
+    fetch('/api/me/gate', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      for (const s of d?.subjects ?? []) {
+        const el = document.querySelector(`[data-gate-progress="${s.subject}"]`);
+        if (el) { el.textContent = `Enrolled · ${s.solved} of ${s.total} solved`; el.classList.remove('hidden'); }
+      }
+    }).catch(() => {});
+  </script>
 </BaseLayout>

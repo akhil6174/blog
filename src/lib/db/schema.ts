@@ -444,6 +444,29 @@ export const dsaProgress = sqliteTable(
   (t) => [primaryKey({ columns: [t.userId, t.problemId] })],
 );
 
+/** GATE CSE practice (D-057): subjects a user enrolled in. Subject slugs are from src/data/gate/index.json. */
+export const gateEnrollments = sqliteTable(
+  'gate_enrollments',
+  {
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    subject: text('subject').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(now),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.subject] })],
+);
+
+/** GATE CSE practice (D-057): one row per question an enrolled user marked solved (q = question number in the subject). */
+export const gateProgress = sqliteTable(
+  'gate_progress',
+  {
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    subject: text('subject').notNull(),
+    q: integer('q').notNull(),
+    solvedAt: integer('solved_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.subject, t.q] })],
+);
+
 /** Profiles on the public /people/ page (D-044): interns who completed the internship and campus ambassadors. Admin-managed. */
 export const people = sqliteTable(
   'people',
@@ -609,4 +632,4 @@ export const certificates = sqliteTable(
   (t) => [index('certificates_kind_idx').on(t.kind, t.createdAt), index('certificates_email_idx').on(t.email), index('certificates_user_idx').on(t.userId)],
 );
 
-export const schema = { user, session, account, verification, posts, postRevisions, postStats, raises, tags, postTags, comments, reports, moderationLog, auditLog, settings, bookmarks, notifications, competitions, competitionEntries, rewards, applications, internCodes, colleges, dsaProgress, people, notices, noticeReplies, events, toolUsage, offerings, certificates };
+export const schema = { user, session, account, verification, posts, postRevisions, postStats, raises, tags, postTags, comments, reports, moderationLog, auditLog, settings, bookmarks, notifications, competitions, competitionEntries, rewards, applications, internCodes, colleges, dsaProgress, people, notices, noticeReplies, events, toolUsage, offerings, certificates, gateEnrollments, gateProgress };

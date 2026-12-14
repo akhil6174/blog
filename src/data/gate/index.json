@@ -4,69 +4,79 @@
   "name": "Operating Systems",
   "count": 500,
   "missing": 0,
-  "topics": 16
+  "checkable": 486,
+  "topics": 10
  },
  {
   "slug": "dbms",
   "name": "Databases (DBMS)",
   "count": 500,
   "missing": 0,
-  "topics": 12
+  "checkable": 467,
+  "topics": 10
  },
  {
   "slug": "theory-of-computation",
   "name": "Theory of Computation",
   "count": 500,
   "missing": 0,
-  "topics": 10
+  "checkable": 500,
+  "topics": 9
  },
  {
   "slug": "compiler-design",
   "name": "Compiler Design",
   "count": 500,
   "missing": 0,
-  "topics": 12
+  "checkable": 500,
+  "topics": 11
  },
  {
   "slug": "computer-networks",
   "name": "Computer Networks",
   "count": 500,
   "missing": 1,
-  "topics": 13
+  "checkable": 491,
+  "topics": 11
  },
  {
   "slug": "digital-logic",
   "name": "Digital Logic",
   "count": 500,
   "missing": 0,
-  "topics": 10
+  "checkable": 500,
+  "topics": 6
  },
  {
   "slug": "engineering-maths",
   "name": "Engineering Mathematics",
   "count": 500,
   "missing": 0,
-  "topics": 14
+  "checkable": 494,
+  "topics": 9
  },
  {
   "slug": "programming-data-structures",
   "name": "Programming & Data Structures",
   "count": 500,
   "missing": 0,
-  "topics": 11
+  "checkable": 498,
+  "topics": 9
  },
  {
   "slug": "algorithms",
   "name": "Algorithms",
   "count": 500,
   "missing": 0,
-  "topics": 11
+  "checkable": 426,
+  "topics": 10
  },
  {
   "slug": "computer-organization",
   "name": "Computer Organization & Architecture",
   "count": 500,
   "missing": 0,
-  "topics": 10
+  "checkable": 500,
+  "topics": 8
  }
 ]
